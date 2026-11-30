@@ -1,0 +1,50 @@
+-- Modelo relacional (Iteração 3, 6.3): uma tabela por entidade; estados guardados pelo nome do valor
+-- do enum; utilizadores identificados pelo username; datas em texto ISO 8601.
+-- "user" guarda apenas o necessário para autenticar e identificar o tipo de conta (suporte aos UC09 e UC11).
+
+CREATE TABLE IF NOT EXISTS user (
+  username      TEXT PRIMARY KEY,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  account_type  TEXT NOT NULL CHECK (account_type IN ('VENUE', 'ARTIST'))
+);
+
+CREATE TABLE IF NOT EXISTS listing (
+  id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+  state                TEXT NOT NULL CHECK (state IN ('OPEN', 'AGREED', 'CLOSED')),
+  title                TEXT NOT NULL,
+  payment              REAL NOT NULL,
+  starts_at            TEXT NOT NULL,
+  allows_counter_offer INTEGER NOT NULL CHECK (allows_counter_offer IN (0, 1)),
+  venue_username       TEXT NOT NULL REFERENCES user(username)
+);
+
+CREATE TABLE IF NOT EXISTS application (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  state           TEXT NOT NULL CHECK (state IN ('PENDING', 'SUSPENDED', 'ACCEPTED', 'CLOSED')),
+  listing_id      INTEGER NOT NULL REFERENCES listing(id),
+  artist_username TEXT NOT NULL REFERENCES user(username),
+  counter_offer   REAL
+);
+
+-- Um Artista só pode ter uma candidatura ativa (não encerrada) por anúncio (RNF08).
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_application_per_artist
+  ON application (listing_id, artist_username) WHERE state <> 'CLOSED';
+
+CREATE TABLE IF NOT EXISTS agreement (
+  id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+  application_id      INTEGER NOT NULL UNIQUE REFERENCES application(id), -- cada candidatura origina no máximo um acordo
+  created_at          TEXT NOT NULL,
+  state               TEXT NOT NULL CHECK (state IN ('ACTIVE', 'CANCELLED')),
+  cancellation_reason TEXT
+);
+
+CREATE TABLE IF NOT EXISTS notification (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  type       TEXT NOT NULL,
+  recipient  TEXT NOT NULL REFERENCES user(username),
+  message    TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  listing_id INTEGER NOT NULL REFERENCES listing(id)
+);

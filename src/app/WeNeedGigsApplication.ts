@@ -13,6 +13,9 @@ export class WeNeedGigsApplication {
     });
 
     server.listen(3000, () => console.log('http://localhost:3000'));
+
+    // TODO (passo 4): abrir a base de dados (aplicar schema.sql), criar AppConfiguration e chamar
+    // createRepositories, createServices, createPresenters e registerRoutes antes do listen.
   }
 }
 
