@@ -1,33 +1,92 @@
 // SQL application repository (RepositorioCandidaturaSQL). Iteration 3, 6.3 and Figure 22: implements ApplicationRepository.
 import Database from 'better-sqlite3';
 import { Application } from '../domain/entities/Application';
+import { ApplicationState } from '../domain/entities/ApplicationState';
+import { Listing } from '../domain/entities/Listing';
+import { ListingState } from '../domain/entities/ListingState';
 import { ApplicationRepository } from './ApplicationRepository';
+
+type ApplicationRow = {
+  id: number;
+  state: string;
+  artist_username: string;
+  counter_offer: number | null;
+  listing_id: number;
+  listing_state: string;
+  starts_at: string;
+  allows_counter_offer: number;
+  venue_username: string;
+};
+
+const SELECT_WITH_LISTING = `
+  SELECT a.id, a.state, a.artist_username, a.counter_offer,
+         l.id AS listing_id, l.state AS listing_state, l.starts_at,
+         l.allows_counter_offer, l.venue_username
+  FROM application a JOIN listing l ON l.id = a.listing_id`;
 
 export class ApplicationRepositorySql implements ApplicationRepository {
   constructor(private readonly db: Database.Database) {}
 
-  /** INSERT; assigns the generated id (lastInsertRowid) to the application and returns it. */
   insert(application: Application): number {
-    throw new Error('Not implemented');
+    const result = this.db
+      .prepare(
+        'INSERT INTO application (state, listing_id, artist_username, counter_offer) VALUES (?, ?, ?, ?)',
+      )
+      .run(
+        application.getState(),
+        application.getListing().getId(),
+        application.getArtistUsername(),
+        application.getCounterOffer(),
+      );
+    const id = Number(result.lastInsertRowid);
+    application.assignId(id);
+    return id;
   }
 
-  /** SELECT with a join to the listing, to reconstruct the Application with its Listing. */
+  /** Joins the listing to rebuild the Application with its Listing. */
   get(applicationId: number): Application | null {
-    throw new Error('Not implemented');
+    const row = this.db.prepare(`${SELECT_WITH_LISTING} WHERE a.id = ?`).get(applicationId) as
+      | ApplicationRow
+      | undefined;
+    return row === undefined ? null : this.toApplication(row);
   }
 
-  /** UPDATE the status of each application; atomicity is provided by the service's Transaction. */
+  /** Saves several applications together: all or none (RNF08). Nested inside the service transaction, it is a savepoint. */
   update(applications: Application[]): boolean {
-    throw new Error('Not implemented');
+    const statement = this.db.prepare('UPDATE application SET state = ? WHERE id = ?');
+    return this.db.transaction(() =>
+      applications.every((a) => statement.run(a.getState(), a.getId()).changes === 1),
+    )();
   }
 
-  /** Does an application from the Artist for the listing exist with a status other than CLOSED? */
   hasActive(username: string, listingId: number): boolean {
-    throw new Error('Not implemented');
+    const row = this.db
+      .prepare('SELECT 1 FROM application WHERE artist_username = ? AND listing_id = ? AND state <> ? LIMIT 1')
+      .get(username, listingId, ApplicationState.CLOSED);
+    return row !== undefined;
   }
 
-  /** PENDING applications for the same listing, excluding the given one. */
   getOtherPending(application: Application): Application[] {
-    throw new Error('Not implemented');
+    const rows = this.db
+      .prepare(`${SELECT_WITH_LISTING} WHERE a.listing_id = ? AND a.id <> ? AND a.state = ?`)
+      .all(application.getListing().getId(), application.getId(), ApplicationState.PENDING) as ApplicationRow[];
+    return rows.map((row) => this.toApplication(row));
+  }
+
+  private toApplication(row: ApplicationRow): Application {
+    const listing = new Listing(
+      row.listing_id,
+      row.listing_state as ListingState,
+      new Date(row.starts_at),
+      row.allows_counter_offer === 1,
+      row.venue_username,
+    );
+    return new Application(
+      row.state as ApplicationState,
+      listing,
+      row.artist_username,
+      row.counter_offer,
+      row.id,
+    );
   }
 }

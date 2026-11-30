@@ -6,8 +6,18 @@ import { NotificationRepository } from './NotificationRepository';
 export class NotificationRepositorySql implements NotificationRepository {
   constructor(private readonly db: Database.Database) {}
 
-  /** INSERT into the notification table. */
   insert(notification: Notification): number {
-    throw new Error('Not implemented');
+    const result = this.db
+      .prepare(
+        'INSERT INTO notification (type, recipient, message, created_at, listing_id) VALUES (?, ?, ?, ?, ?)',
+      )
+      .run(
+        notification.getType(),
+        notification.getRecipient(),
+        notification.getMessage(),
+        notification.getCreatedAt().toISOString(),
+        notification.getListing().getId(),
+      );
+    return Number(result.lastInsertRowid);
   }
 }

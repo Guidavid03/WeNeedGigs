@@ -6,8 +6,18 @@ import { AgreementRepository } from './AgreementRepository';
 export class AgreementRepositorySql implements AgreementRepository {
   constructor(private readonly db: Database.Database) {}
 
-  /** INSERT into the agreement table; the UNIQUE constraint ensures one agreement per application (6.3). */
+  /** The UNIQUE constraint on application_id allows at most one agreement per application (6.3). */
   insert(agreement: Agreement): number {
-    throw new Error('Not implemented');
+    const result = this.db
+      .prepare(
+        'INSERT INTO agreement (application_id, created_at, state, cancellation_reason) VALUES (?, ?, ?, ?)',
+      )
+      .run(
+        agreement.getApplication().getId(),
+        agreement.getCreatedAt().toISOString(),
+        agreement.getState(),
+        agreement.getCancellationReason(),
+      );
+    return Number(result.lastInsertRowid);
   }
 }
