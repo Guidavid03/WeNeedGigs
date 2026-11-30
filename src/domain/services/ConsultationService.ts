@@ -1,4 +1,4 @@
-// Serviço de consulta (sem equivalente na Iteração 3). Fornece às páginas os DTOs que os UC08 e UC10 produziriam.
+// Consultation service (ServicoConsulta - no equivalent in Iteration 3). Supplies pages with the DTOs that UC08 and UC10 would produce.
 import { ConsultationRepository } from '../../dataaccess/ConsultationRepository';
 import { ListingData } from '../dtos/ListingData';
 import { ReceivedApplicationData } from '../dtos/ReceivedApplicationData';
@@ -6,12 +6,12 @@ import { ReceivedApplicationData } from '../dtos/ReceivedApplicationData';
 export class ConsultationService {
   constructor(private readonly consultationRepository: ConsultationRepository) {}
 
-  /** Dados do anúncio para o formulário de candidatura; null se não existir. */
+  /** Listing data for the application form; null if it does not exist. */
   getListingData(listingId: number): ListingData | null {
     throw new Error('Not implemented');
   }
 
-  /** Dados da candidatura para a página de aceitação; null se não existir. */
+  /** Application data for the acceptance page; null if it does not exist. */
   getReceivedApplicationData(applicationId: number): ReceivedApplicationData | null {
     throw new Error('Not implemented');
   }

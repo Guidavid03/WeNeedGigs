@@ -1,6 +1,6 @@
--- Modelo relacional (Iteração 3, 6.3): uma tabela por entidade; estados guardados pelo nome do valor
--- do enum; utilizadores identificados pelo username; datas em texto ISO 8601.
--- "user" guarda apenas o necessário para autenticar e identificar o tipo de conta (suporte aos UC09 e UC11).
+-- Relational model (ModeloRelacional - Iteration 3, 6.3): one table per entity; states stored by enum value name;
+-- users identified by username; dates in ISO 8601 text format.
+-- "user" stores only what is required to authenticate and identify the account type (supporting UC09 and UC11).
 
 CREATE TABLE IF NOT EXISTS user (
   username      TEXT PRIMARY KEY,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS application (
   counter_offer   REAL
 );
 
--- Um Artista só pode ter uma candidatura ativa (não encerrada) por anúncio (RNF08).
+-- An Artist can only have one active (non-closed) application per listing (NFR08).
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_application_per_artist
   ON application (listing_id, artist_username) WHERE state <> 'CLOSED';
 

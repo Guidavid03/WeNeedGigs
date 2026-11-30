@@ -1,4 +1,4 @@
-// Repositório de acordos em SQL (RepositorioAcordoSQL). Iteração 3, 6.3 e Figura 22: implementa AgreementRepository.
+// SQL agreement repository (RepositorioAcordoSQL). Iteration 3, 6.3 and Figure 22: implements AgreementRepository.
 import Database from 'better-sqlite3';
 import { Agreement } from '../domain/entities/Agreement';
 import { AgreementRepository } from './AgreementRepository';
@@ -6,7 +6,7 @@ import { AgreementRepository } from './AgreementRepository';
 export class AgreementRepositorySql implements AgreementRepository {
   constructor(private readonly db: Database.Database) {}
 
-  /** INSERT na tabela agreement; a restrição UNIQUE garante um acordo por candidatura (6.3). */
+  /** INSERT into the agreement table; the UNIQUE constraint ensures one agreement per application (6.3). */
   insert(agreement: Agreement): number {
     throw new Error('Not implemented');
   }

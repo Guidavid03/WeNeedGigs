@@ -1,4 +1,4 @@
-// Apresentador de aceitação (ApresentadorAceitacao). Iteração 3, 4.1 e 6.2: trata o UC11 (Aceitar candidatura) na web.
+// Acceptance presenter (ApresentadorAceitacao). Iteration 3, 4.1 and 6.2: handles UC11 (Accept application) on the web.
 import { Request, Response } from 'express';
 import { ApplicationService } from '../domain/services/ApplicationService';
 import { ConsultationService } from '../domain/services/ConsultationService';
@@ -10,17 +10,17 @@ export class AcceptancePresenter {
   ) {}
 
   /**
-   * Iniciar (iniciar). Pedido GET /applications/:id/acceptance.
-   * Obtém ReceivedApplicationData e gera a página de confirmação (acceptance.ejs).
+  - Start (iniciar). GET /applications/:id/acceptance request.
+  - Retrieves ReceivedApplicationData and renders the confirmation page (acceptance.ejs).
    */
   start(request: Request, response: Response): void {
     throw new Error('Not implemented');
   }
 
   /**
-   * Confirmar (confirmar). Pedido POST /applications/:id/acceptance.
-   * Chama applicationService.accept(username da sessão, id da candidatura). Sucesso: Post/Redirect/Get
-   * com mensagem na sessão; erro: página com a mensagem de erro (result.ejs).
+  - Confirm (confirmar). POST /applications/:id/acceptance request.
+  - Calls applicationService.accept(session username, application id). Success: Post/Redirect/Get
+  - with flash message in session; error: page with the error message (result.ejs).
    */
   confirm(request: Request, response: Response): void {
     throw new Error('Not implemented');

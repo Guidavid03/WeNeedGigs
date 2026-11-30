@@ -1,7 +1,7 @@
-// Repositório de acordos (RepositorioAcordo). Iteração 3, 4.2 e Figura 13: nestes casos o acordo só é criado, nunca alterado.
+// Agreement repository (RepositorioAcordo). Iteration 3, 4.2 and Figure 13: in these use cases, the agreement is only created, never modified.
 import { Agreement } from '../domain/entities/Agreement';
 
 export interface AgreementRepository {
-  /** Inserir (inserir): guarda o acordo e devolve o identificador. */
+  /** Insert (inserir): stores the agreement and returns its identifier. */
   insert(agreement: Agreement): number;
 }

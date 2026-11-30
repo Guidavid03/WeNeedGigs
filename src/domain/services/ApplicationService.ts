@@ -1,9 +1,13 @@
-// Serviço de candidaturas (ServicoCandidatura). Iteração 3, 4.2 e 6.5: coordena os UC09 e UC11 numa transação (RNF08).
+// Application service (ServicoCandidatura). Iteration 3, 4.2 and 6.5: coordinates UC09 and UC11 in a transaction (RNF08).
 import { AgreementRepository } from '../../dataaccess/AgreementRepository';
 import { ApplicationRepository } from '../../dataaccess/ApplicationRepository';
 import { ListingRepository } from '../../dataaccess/ListingRepository';
 import { Transaction } from '../../dataaccess/Transaction';
 import { ApplicationData } from '../dtos/ApplicationData';
+import { Agreement } from '../entities/Agreement';
+import { Application } from '../entities/Application';
+import { ApplicationState } from '../entities/ApplicationState';
+import { NotificationType } from '../entities/NotificationType';
 import { Clock } from './Clock';
 import { NotificationService } from './NotificationService';
 
@@ -18,29 +22,82 @@ export class ApplicationService {
   ) {}
 
   /**
-   * UC09 - Apresentar candidatura (registar, Figura 6). Devolve true (sucesso) ou false (erro).
-   * Dentro da transação:
-   *  1. obter o anúncio; se não existir, erro;
-   *  2. perguntar ao anúncio se aceita a candidatura (listing.acceptsApplication);
-   *  3. perguntar ao repositório se o Artista já tem candidatura ativa (hasActive);
-   *  4. criar a Application PENDING, inseri-la e notificar o Espaço (APPLICATION_RECEIVED).
-   * As verificações precedem qualquer alteração; se alguma falhar, nada é registado.
+   * UC09 - Apply for listing (registar, Figure 6). Returns true (success) or false (error).
+   * All checks precede any change, so a failed check leaves the system as it was.
    */
   register(username: string, data: ApplicationData): boolean {
-    throw new Error('Not implemented');
+    return this.inTransaction(() => {
+      const now = this.clock.now();
+      const listing = this.listingRepository.get(data.listingId);
+      if (listing === null) return false;
+      if (!listing.acceptsApplication(data.counterOffer, now)) return false;
+      if (this.applicationRepository.hasActive(username, data.listingId)) return false;
+
+      const application = new Application(
+        ApplicationState.PENDING,
+        listing,
+        username,
+        data.counterOffer,
+      );
+      this.applicationRepository.insert(application);
+      this.notificationService.notify(
+        NotificationType.APPLICATION_RECEIVED,
+        listing.getVenueUsername(),
+        listing,
+      );
+      return true;
+    });
   }
 
   /**
-   * UC11 - Aceitar candidatura (aceitar, Figura 10). Devolve true (sucesso) ou false (erro).
-   * Dentro da transação:
-   *  1. obter a candidatura e verificar que venueUsername é o Espaço do anúncio (RNF02);
-   *  2. verificar application.canBeAccepted(now);
-   *  3. alterar estados: accept(), criar Agreement, listing.agree(), suspend() de cada outra pendente;
-   *  4. registar: agreementRepository.insert, listingRepository.update, applicationRepository.update;
-   *  5. notificar: APPLICATION_ACCEPTED ao Artista selecionado e APPLICATIONS_SUSPENDED a cada suspenso.
-   * As notificações só são enviadas depois de as alterações estarem registadas.
+   * UC11 - Accept application (aceitar, Figure 10). Returns true (success) or false (error).
+   * Order: check, change states, record changes, notify. The venue must own the listing (RNF02).
    */
   accept(venueUsername: string, applicationId: number): boolean {
-    throw new Error('Not implemented');
+    return this.inTransaction(() => {
+      const now = this.clock.now();
+      const application = this.applicationRepository.get(applicationId);
+      if (application === null) return false;
+
+      const listing = application.getListing();
+      if (listing.getVenueUsername() !== venueUsername) return false;
+      if (!application.canBeAccepted(now)) return false;
+
+      // Change states
+      application.accept();
+      const agreement = new Agreement(application, now);
+      listing.agree();
+      const otherPending = this.applicationRepository.getOtherPending(application);
+      otherPending.forEach((pending) => pending.suspend());
+
+      // Record the changes
+      this.agreementRepository.insert(agreement);
+      this.listingRepository.update(listing);
+      this.applicationRepository.update([application, ...otherPending]);
+
+      // Notify, only after the changes are recorded
+      this.notificationService.notify(
+        NotificationType.APPLICATION_ACCEPTED,
+        application.getArtistUsername(),
+        listing,
+      );
+      otherPending.forEach((pending) =>
+        this.notificationService.notify(
+          NotificationType.APPLICATIONS_SUSPENDED,
+          pending.getArtistUsername(),
+          listing,
+        ),
+      );
+      return true;
+    });
+  }
+
+  /** Any failure rolls the transaction back and yields an error result (6.5). */
+  private inTransaction(operation: () => boolean): boolean {
+    try {
+      return this.transaction.execute(operation);
+    } catch {
+      return false;
+    }
   }
 }

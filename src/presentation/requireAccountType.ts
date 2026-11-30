@@ -1,11 +1,11 @@
-// Controlo de acesso. Iteração 3, 6.2 e 6.5: função intermédia que restringe cada operação ao tipo de conta (RNF02).
+// Access control (ControloAcesso). Iteration 3, 6.2 and 6.5: middleware function that restricts each operation by account type (NFR02).
 import { NextFunction, Request, Response } from 'express';
 
 /**
- * Devolve um middleware do Express executado antes do apresentador.
- * Sem sessão autenticada ou com outro tipo de conta, recusa o pedido (redireciona ou responde 403);
- * caso contrário chama next().
- */
+- Returns an Express middleware executed before the presenter.
+- Without an authenticated session or with a different account type, rejects the request (redirects or responds 403);
+- otherwise calls next().
+*/
 export function requireAccountType(accountType: 'VENUE' | 'ARTIST') {
   return (request: Request, response: Response, next: NextFunction): void => {
     throw new Error('Not implemented');

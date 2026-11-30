@@ -1,15 +1,15 @@
-// Repositório de candidaturas (RepositorioCandidatura). Iteração 3, 4.2 e Figura 13: interface de acesso às candidaturas.
+// Application repository (RepositorioCandidatura). Iteration 3, 4.2 and Figure 13: access interface for applications.
 import { Application } from '../domain/entities/Application';
 
 export interface ApplicationRepository {
-  /** Inserir (inserir): guarda a candidatura, atribui-lhe o identificador e devolve-o. */
+  /** Insert (inserir): stores the application, assigns its identifier, and returns it. */
   insert(application: Application): number;
-  /** Obter (obter): devolve a candidatura (com o seu anúncio) ou null. */
+  /** Get (obter): returns the application (along with its listing) or null. */
   get(applicationId: number): Application | null;
-  /** Atualizar (atualizar): guarda várias candidaturas em conjunto (RNF08). */
+  /** Update (atualizar): saves multiple applications together (NFR08). */
   update(applications: Application[]): boolean;
-  /** Existe ativa (existeAtiva): o Artista tem uma candidatura ao anúncio que não esteja encerrada? */
+  /** Has active (existeAtiva): does the Artist have an application for the listing that is not closed? */
   hasActive(username: string, listingId: number): boolean;
-  /** Obter outras pendentes (obterOutrasPendentes): candidaturas PENDING do mesmo anúncio, exceto a recebida. */
+  /** Get other pending (obterOutrasPendentes): PENDING applications for the same listing, excluding the given one. */
   getOtherPending(application: Application): Application[];
 }

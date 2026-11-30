@@ -1,33 +1,33 @@
-// Configuração da aplicação (ConfiguracaoAplicacao). Iteração 3, 6.4: cria e liga todas as partes, sem framework de injeção.
+// Application configuration (ConfiguracaoAplicacao / AppConfiguration). Iteration 3, 6.4: creates and wires all parts together, without an injection framework.
 import Database from 'better-sqlite3';
 import { Express } from 'express';
 
 export class AppConfiguration {
   constructor(private readonly db: Database.Database) {}
 
-  /** Cria os repositórios SQL e a TransactionSqlite sobre a mesma ligação à base de dados. */
+  /** Creates the SQL repositories and TransactionSqlite over the same database connection. */
   createRepositories(): void {
     throw new Error('Not implemented');
   }
 
-  /** Cria SystemClock, NotificationService, ApplicationService e ConsultationService com as dependências no construtor. */
+  /** Creates SystemClock, NotificationService, ApplicationService, and ConsultationService with constructor dependencies. */
   createServices(): void {
     throw new Error('Not implemented');
   }
 
-  /** Cria ApplicationPresenter e AcceptancePresenter. */
+  /** Creates ApplicationPresenter and AcceptancePresenter. */
   createPresenters(): void {
     throw new Error('Not implemented');
   }
 
-  /**
-   * Regista as rotas, cada uma com o requireAccountType adequado:
-   *   GET  /listings/:id/application    -> ApplicationPresenter.start   (ARTIST)
-   *   POST /listings/:id/application    -> ApplicationPresenter.confirm (ARTIST)
-   *   GET  /applications/:id/acceptance -> AcceptancePresenter.start    (VENUE)
-   *   POST /applications/:id/acceptance -> AcceptancePresenter.confirm  (VENUE)
-   * Configura também express-session e a leitura de formulários (urlencoded).
-   */
+    /**
+    - Registers the routes, each with the appropriate requireAccountType:
+    -   GET  /listings/:id/application    -> ApplicationPresenter.start   (ARTIST)
+    -   POST /listings/:id/application    -> ApplicationPresenter.confirm (ARTIST)
+    -   GET  /applications/:id/acceptance -> AcceptancePresenter.start    (VENUE)
+    -   POST /applications/:id/acceptance -> AcceptancePresenter.confirm  (VENUE)
+    - Also configures express-session and form body parsing (urlencoded).
+    */
   registerRoutes(server: Express): void {
     throw new Error('Not implemented');
   }

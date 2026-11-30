@@ -1,6 +1,7 @@
-// Serviço de notificações (ServicoNotificacao). Iteração 3, 4.4: cria e regista notificações; partilhado pelos dois casos.
+// Notification service (ServicoNotificacao). Iteration 3, 4.4: creates and records notifications; shared by both use cases.
 import { NotificationRepository } from '../../dataaccess/NotificationRepository';
 import { Listing } from '../entities/Listing';
+import { Notification } from '../entities/Notification';
 import { NotificationType } from '../entities/NotificationType';
 import { Clock } from './Clock';
 
@@ -10,11 +11,10 @@ export class NotificationService {
     private readonly clock: Clock,
   ) {}
 
-  /**
-   * Notificar (notificar): cria uma Notification com o instante do Clock e regista-a no repositório.
-   * Devolve true se o registo foi feito.
-   */
+  /** Notify (notificar): creates a Notification stamped by the Clock and records it. */
   notify(type: NotificationType, recipient: string, listing: Listing): boolean {
-    throw new Error('Not implemented');
+    const notification = new Notification(type, recipient, listing, this.clock.now());
+    this.notificationRepository.insert(notification);
+    return true;
   }
 }

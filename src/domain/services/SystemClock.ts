@@ -1,4 +1,4 @@
-// Relógio do sistema (RelogioSistema). Iteração 3, 6.4: implementação usada em execução; nos testes usa-se um relógio fixo.
+// System clock (RelogioSistema). Iteration 3, 6.4: implementation used at runtime; tests use a fixed clock.
 import { Clock } from './Clock';
 
 export class SystemClock implements Clock {

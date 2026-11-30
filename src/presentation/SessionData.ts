@@ -1,13 +1,13 @@
-// Dados da sessão. Iteração 3, 6.2: a identidade do utilizador vem da sessão autenticada, não do formulário.
+// Session data (DadosSessao). Iteration 3, 6.2: user identity comes from the authenticated session, not from the form.
 import 'express-session';
 
 declare module 'express-session' {
   interface SessionData {
-    /** Username do utilizador autenticado. */
+    /** Username of the authenticated user. */
     username?: string;
-    /** Tipo de conta do utilizador autenticado. */
+    /** Account type of the authenticated user. */
     accountType?: 'VENUE' | 'ARTIST';
-    /** Mensagem de sucesso apresentada uma única vez (Post/Redirect/Get, 6.2). */
+    /** Success message displayed once (Post/Redirect/Get, 6.2). */
     flash?: string;
   }
 }

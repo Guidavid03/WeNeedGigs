@@ -1,7 +1,7 @@
-// Repositório de notificações (RepositorioNotificacao). Iteração 3, 4.4 e Figura 15: interface de registo das notificações.
+// Notification repository (RepositorioNotificacao). Iteration 3, 4.4 and Figure 15: persistence interface for notifications.
 import { Notification } from '../domain/entities/Notification';
 
 export interface NotificationRepository {
-  /** Inserir (inserir): guarda a notificação e devolve o identificador. */
+  /** Insert (inserir): stores the notification and returns its identifier. */
   insert(notification: Notification): number;
 }

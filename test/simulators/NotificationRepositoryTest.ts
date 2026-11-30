@@ -1,14 +1,17 @@
-// Repositório de notificações de teste (RepositorioNotificacaoTeste). Iteração 3, 6.6: guarda as notificações em memória.
+// Test notification repository (RepositorioNotificacaoTeste). Iteration 3, 6.6: stores notifications in memory.
 import { NotificationRepository } from '../../src/dataaccess/NotificationRepository';
 import { Notification } from '../../src/domain/entities/Notification';
 
 export class NotificationRepositoryTest implements NotificationRepository {
+  private readonly stored: Notification[] = [];
+
   insert(notification: Notification): number {
-    throw new Error('Not implemented');
+    this.stored.push(notification);
+    return this.stored.length;
   }
 
-  /** Só existe no simulador (Figura 24): permite verificar as notificações enviadas. */
+  /** Simulator only (Figure 24): allows checking the notifications sent. */
   notifications(): Notification[] {
-    throw new Error('Not implemented');
+    return [...this.stored];
   }
 }

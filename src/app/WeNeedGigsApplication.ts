@@ -1,4 +1,4 @@
-// Aplicação WeNeedGigs. Iteração 3, 6.4: contém o main que inicia o servidor web.
+// WeNeedGigs Application (AplicacaoWeNeedGigs). Iteration 3, 6.4: contains the main entry point that starts the web server.
 import path from 'path';
 import express from 'express';
 
@@ -14,8 +14,8 @@ export class WeNeedGigsApplication {
 
     server.listen(3000, () => console.log('http://localhost:3000'));
 
-    // TODO (passo 4): abrir a base de dados (aplicar schema.sql), criar AppConfiguration e chamar
-    // createRepositories, createServices, createPresenters e registerRoutes antes do listen.
+    // TODO (step 4): open the database (apply schema.sql), instantiate AppConfiguration, and call
+    // createRepositories, createServices, createPresenters, and registerRoutes before listen.
   }
 }
 

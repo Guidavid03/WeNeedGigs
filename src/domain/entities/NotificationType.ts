@@ -1,4 +1,4 @@
-// Tipo de notificação (TipoNotificacao). Iteração 3, 4.4: os seis acontecimentos da Especificação de Requisitos.
+// Notification type (TipoNotificacao). Iteration 3, 4.4: the six events from the Requirements Specification.
 export enum NotificationType {
   APPLICATION_RECEIVED = 'APPLICATION_RECEIVED',
   APPLICATION_ACCEPTED = 'APPLICATION_ACCEPTED',

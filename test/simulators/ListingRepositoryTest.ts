@@ -1,18 +1,21 @@
-// Repositório de anúncios de teste (RepositorioAnuncioTeste). Iteração 3, 6.6: guarda os anúncios em memória.
+// Test listing repository (RepositorioAnuncioTeste). Iteration 3, 6.6: stores listings in memory.
 import { ListingRepository } from '../../src/dataaccess/ListingRepository';
 import { Listing } from '../../src/domain/entities/Listing';
 
 export class ListingRepositoryTest implements ListingRepository {
-  /** Só existe no simulador: prepara o cenário (Figura 25, passo 7). */
+  private readonly listings = new Map<number, Listing>();
+
+  /** Simulator only: prepares the scenario (Figure 25, step 7). */
   insert(listing: Listing): void {
-    throw new Error('Not implemented');
+    this.listings.set(listing.getId(), listing);
   }
 
   get(listingId: number): Listing | null {
-    throw new Error('Not implemented');
+    return this.listings.get(listingId) ?? null;
   }
 
   update(listing: Listing): boolean {
-    throw new Error('Not implemented');
+    this.listings.set(listing.getId(), listing);
+    return true;
   }
 }

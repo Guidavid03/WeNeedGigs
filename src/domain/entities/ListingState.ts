@@ -1,4 +1,4 @@
-// Estado do anúncio (EstadoAnuncio). Iteração 3, 2.3 e 4.3: aberto, acordado ou encerrado.
+// Listing state (EstadoAnuncio). Iteration 3, 2.3 and 4.3: open, agreed, or closed.
 export enum ListingState {
   OPEN = 'OPEN',
   AGREED = 'AGREED',

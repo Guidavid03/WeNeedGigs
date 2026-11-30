@@ -1,4 +1,4 @@
-// Repositório de candidaturas em SQL (RepositorioCandidaturaSQL). Iteração 3, 6.3 e Figura 22: implementa ApplicationRepository.
+// SQL application repository (RepositorioCandidaturaSQL). Iteration 3, 6.3 and Figure 22: implements ApplicationRepository.
 import Database from 'better-sqlite3';
 import { Application } from '../domain/entities/Application';
 import { ApplicationRepository } from './ApplicationRepository';
@@ -6,27 +6,27 @@ import { ApplicationRepository } from './ApplicationRepository';
 export class ApplicationRepositorySql implements ApplicationRepository {
   constructor(private readonly db: Database.Database) {}
 
-  /** INSERT; atribui à candidatura o id gerado (lastInsertRowid) e devolve-o. */
+  /** INSERT; assigns the generated id (lastInsertRowid) to the application and returns it. */
   insert(application: Application): number {
     throw new Error('Not implemented');
   }
 
-  /** SELECT com junção ao anúncio, para reconstruir a Application com o seu Listing. */
+  /** SELECT with a join to the listing, to reconstruct the Application with its Listing. */
   get(applicationId: number): Application | null {
     throw new Error('Not implemented');
   }
 
-  /** UPDATE do estado de cada candidatura; a atomicidade é dada pela Transaction do serviço. */
+  /** UPDATE the status of each application; atomicity is provided by the service's Transaction. */
   update(applications: Application[]): boolean {
     throw new Error('Not implemented');
   }
 
-  /** Existe candidatura do Artista ao anúncio com estado diferente de CLOSED? */
+  /** Does an application from the Artist for the listing exist with a status other than CLOSED? */
   hasActive(username: string, listingId: number): boolean {
     throw new Error('Not implemented');
   }
 
-  /** Candidaturas PENDING do mesmo anúncio, excluindo a recebida. */
+  /** PENDING applications for the same listing, excluding the given one. */
   getOtherPending(application: Application): Application[] {
     throw new Error('Not implemented');
   }

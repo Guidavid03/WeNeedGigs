@@ -1,5 +1,10 @@
-// Anúncio (Anuncio). Iteração 3, 2.1 e 4.3: publicação de um gig por um Espaço; aplica as regras que dependem do seu estado.
+// Listing (Anuncio). Iteration 3, 2.1 and 4.3: a gig published by a Venue; applies the rules that depend on its own state.
 import { ListingState } from './ListingState';
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** Days before the performance after which applications can no longer be made or accepted. */
+export const DEADLINE_DAYS = 7;
 
 export class Listing {
   constructor(
@@ -30,33 +35,27 @@ export class Listing {
     return this.venueUsername;
   }
 
-  /**
-   * Prazo limite (prazoLimite, atributo derivado, 2.1): uma semana antes de startsAt.
-   */
+  /** Deadline (prazoLimite, derived attribute, 2.1): one week before startsAt. */
   deadline(): Date {
-    throw new Error('Not implemented');
+    return new Date(this.startsAt.getTime() - DEADLINE_DAYS * MS_PER_DAY);
   }
 
-  /**
-   * Está aberto (estaAberto, 4.3): estado OPEN e prazo limite ainda não atingido (now < deadline).
-   * Realiza a guarda «antes do prazo limite» do diagrama de estados.
-   */
+  /** Is open (estaAberto, 4.3): state OPEN and deadline not yet reached. Realises the guard «before the deadline». */
   isOpen(now: Date): boolean {
-    throw new Error('Not implemented');
+    return this.state === ListingState.OPEN && now.getTime() < this.deadline().getTime();
   }
 
-  /**
-   * Aceita candidatura (aceitaCandidatura, 4.3): está aberto e, se existir contraproposta,
-   * o anúncio tem de a permitir.
-   */
+  /** Accepts application (aceitaCandidatura, 4.3): is open and, if a counter offer exists, the listing allows it. */
   acceptsApplication(counterOffer: number | null, now: Date): boolean {
-    throw new Error('Not implemented');
+    if (!this.isOpen(now)) return false;
+    return counterOffer === null || this.allowsCounterOffer;
   }
 
-  /**
-   * Acordar (acordar, 4.3): transição OPEN -> AGREED. Falha se o anúncio não estiver OPEN.
-   */
+  /** Agree (acordar, 4.3): transition OPEN -> AGREED. */
   agree(): void {
-    throw new Error('Not implemented');
+    if (this.state !== ListingState.OPEN) {
+      throw new Error(`Listing ${this.id} is not open`);
+    }
+    this.state = ListingState.AGREED;
   }
 }

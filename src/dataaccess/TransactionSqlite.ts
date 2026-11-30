@@ -1,4 +1,4 @@
-// Transação SQLite (TransacaoSQLite). Iteração 3, 6.3: realiza Transaction com as transações do better-sqlite3.
+// SQLite transaction (TransacaoSQLite). Iteration 3, 6.3: implements Transaction using better-sqlite3 transactions.
 import Database from 'better-sqlite3';
 import { Transaction } from './Transaction';
 
@@ -6,8 +6,8 @@ export class TransactionSqlite implements Transaction {
   constructor(private readonly db: Database.Database) {}
 
   /**
-   * Executa a operação dentro de uma transação do better-sqlite3 (db.transaction).
-   * Se a operação lançar um erro, as alterações são revertidas e o erro é propagado.
+  - Executes the operation inside a better-sqlite3 transaction (db.transaction).
+  - If the operation throws an error, changes are rolled back and the error is propagated.
    */
   execute<T>(operation: () => T): T {
     throw new Error('Not implemented');
