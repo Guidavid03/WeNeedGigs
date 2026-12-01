@@ -92,11 +92,12 @@ export class ApplicationService {
     });
   }
 
-  /** Any failure rolls the transaction back and yields an error result (6.5). */
+  /** Any failure rolls the transaction back and yields an error result (6.5). The error is logged so bugs stay visible. */
   private inTransaction(operation: () => boolean): boolean {
     try {
       return this.transaction.execute(operation);
-    } catch {
+    } catch (error) {
+      console.error(error);
       return false;
     }
   }

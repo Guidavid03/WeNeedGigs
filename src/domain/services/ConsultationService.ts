@@ -13,4 +13,12 @@ export class ConsultationService {
   getReceivedApplicationData(applicationId: number): ReceivedApplicationData | null {
     return this.consultationRepository.getReceivedApplicationData(applicationId);
   }
+
+  listOpenListings(): ListingData[] {
+    return this.consultationRepository.listOpenListings();
+  }
+
+  listPendingApplications(venueUsername: string): ReceivedApplicationData[] {
+    return this.consultationRepository.listPendingApplications(venueUsername);
+  }
 }

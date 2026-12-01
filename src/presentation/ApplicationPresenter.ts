@@ -1,30 +1,69 @@
-// Application presenter (ApresentadorCandidatura). Iteration 3, 4.1 and 6.2: handles UC09 (Submit application) on the web.
+// Application presenter (ApresentadorCandidatura). Iteration 3, 4.1 and 6.2: handles UC09 (Apresentar candidatura) on the web.
 import { Request, Response } from 'express';
+import { ListingData } from '../domain/dtos/ListingData';
 import { ApplicationService } from '../domain/services/ApplicationService';
 import { ConsultationService } from '../domain/services/ConsultationService';
 
 export class ApplicationPresenter {
-  // Single instance shared across users; holds no state between requests (6.2).
+  // A single instance shared by all users; it keeps no state between requests (6.2).
   constructor(
     private readonly applicationService: ApplicationService,
     private readonly consultationService: ConsultationService,
   ) {}
 
-  /**
-  - Start (iniciar). GET /listings/:id/application request.
-  - Retrieves ListingData and renders the form page (application.ejs); non-existent listing -> 404.
-   */
+  /** Start (iniciar). GET /listings/:id/application: renders the application form. */
   start(request: Request, response: Response): void {
-    throw new Error('Not implemented');
+    const listing = this.findListing(request);
+    if (listing === null) {
+      response.status(404).send('Anúncio não encontrado.');
+      return;
+    }
+    response.render('application', { listing, message: null, kind: 'error' });
   }
 
   /**
-  - Confirm (confirmar). POST /listings/:id/application request.
-  - Validates the request body, creates ApplicationData, gets the username from the session, and calls
-  - applicationService.register. Success: stores the message in the session and redirects (Post/Redirect/Get).
-  - Error: re-renders the form with the message (result.ejs).
+   * Confirm (confirmar). POST /listings/:id/application: validates the body, builds ApplicationData
+   * and calls the service. Success: Post/Redirect/Get; error: the form again with the message.
    */
   confirm(request: Request, response: Response): void {
-    throw new Error('Not implemented');
+    const listing = this.findListing(request);
+    if (listing === null) {
+      response.status(404).send('Anúncio não encontrado.');
+      return;
+    }
+
+    const counterOffer = ApplicationPresenter.parseCounterOffer(request.body?.counterOffer);
+    if (counterOffer === 'invalid') {
+      response
+        .status(400)
+        .render('application', { listing, message: 'O valor da contraproposta é inválido.', kind: 'error' });
+      return;
+    }
+
+    // requireAccountType guarantees an authenticated session at this point.
+    const username = request.session.username!;
+    const succeeded = this.applicationService.register(username, { listingId: listing.id, counterOffer });
+    if (succeeded) {
+      request.session.flash = 'Candidatura apresentada com sucesso.';
+      response.redirect('/');
+      return;
+    }
+    response.status(400).render('application', {
+      listing,
+      message: 'Não foi possível apresentar a candidatura. Verifique se o anúncio ainda aceita candidaturas.',
+      kind: 'error',
+    });
+  }
+
+  private findListing(request: Request): ListingData | null {
+    const id = Number(request.params.id);
+    return Number.isInteger(id) ? this.consultationService.getListingData(id) : null;
+  }
+
+  /** Empty means no counter offer; otherwise it must be a positive number. */
+  private static parseCounterOffer(raw: unknown): number | null | 'invalid' {
+    if (raw === undefined || String(raw).trim() === '') return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? value : 'invalid';
   }
 }

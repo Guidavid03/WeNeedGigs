@@ -1,21 +1,27 @@
-// WeNeedGigs Application (AplicacaoWeNeedGigs). Iteration 3, 6.4: contains the main entry point that starts the web server.
+// WeNeedGigs application (AplicacaoWeNeedGigs). Iteration 3, 6.4: entry point (main) that starts the web server.
 import path from 'path';
 import express from 'express';
+import { openDatabase } from '../dataaccess/openDatabase';
+import { AppConfiguration } from './AppConfiguration';
+import { seedDatabase } from './seedDatabase';
 
 export class WeNeedGigsApplication {
   static main(): void {
+    const db = openDatabase(process.env.DATABASE_FILE ?? 'weneedgigs.db');
+    seedDatabase(db);
+
     const server = express();
     server.set('view engine', 'ejs');
     server.set('views', path.join(__dirname, '..', 'presentation', 'views'));
 
-    server.get('/', (_request, response) => {
-      response.render('home', { title: 'WeNeedGigs' });
-    });
+    const configuration = new AppConfiguration(db);
+    configuration.createRepositories();
+    configuration.createServices();
+    configuration.createPresenters();
+    configuration.registerRoutes(server);
 
-    server.listen(3000, () => console.log('http://localhost:3000'));
-
-    // TODO (step 4): open the database (apply schema.sql), instantiate AppConfiguration, and call
-    // createRepositories, createServices, createPresenters, and registerRoutes before listen.
+    const port = Number(process.env.PORT ?? 3000);
+    server.listen(port, () => console.log(`http://localhost:${port}`));
   }
 }
 

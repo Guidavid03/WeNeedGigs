@@ -1,3 +1,19 @@
-<%# Application view (VistaCandidatura / candidatura.ejs). Iteration 3, 3.1 and 6.2: application form. %>
-<%# Displays the listing details (ListingData) and a counteroffer field only if allowsCounterOffer is true. %>
-<%# The form sends a POST to /listings/:id/application. The view contains no business logic. %>
+<%# Application view (VistaCandidatura / candidatura.ejs). Iteration 3, 3.1 and 6.2: application form. The counter offer field only appears when the listing allows it. %>
+<!DOCTYPE html>
+<html lang="pt">
+<%- include('_head', { title: 'Candidatura' }) %>
+<body>
+  <h1>Candidatura: <%= listing.title %></h1>
+  <p>Pagamento anunciado: <strong><%= listing.payment %> €</strong></p>
+  <% if (message) { %><%- include('result', { message, kind }) %><% } %>
+  <form method="post" action="/listings/<%= listing.id %>/application">
+    <% if (listing.allowsCounterOffer) { %>
+    <label>Contraproposta (€, opcional) <input name="counterOffer" inputmode="decimal"></label>
+    <% } else { %>
+    <p>Este anúncio não permite contraproposta.</p>
+    <% } %>
+    <button type="submit">Apresentar candidatura</button>
+    <a href="/">Cancelar</a>
+  </form>
+</body>
+</html>

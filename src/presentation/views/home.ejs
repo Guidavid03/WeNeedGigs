@@ -1,6 +1,44 @@
-<%# Home page (PaginaInicial - provisional). Only serves to confirm that the server and templates work. %>
+<%# Home page (no equivalent in Iteration 3; stands in for UC08 and UC10). Artist: open listings; Venue: pending applications. %>
 <!DOCTYPE html>
 <html lang="pt">
-<head><meta charset="utf-8"><title><%= title %></title></head>
-<body><h1><%= title %></h1></body>
+<%- include('_head', { title: 'Início' }) %>
+<body>
+  <h1>WeNeedGigs</h1>
+  <p>
+    Sessão iniciada como <strong><%= username %></strong> (<%= accountType === 'ARTIST' ? 'Artista' : 'Espaço' %>).
+    <form class="inline" method="post" action="/logout"><button type="submit">Sair</button></form>
+  </p>
+  <% if (flash) { %><%- include('result', { message: flash, kind: 'success' }) %><% } %>
+
+  <% if (accountType === 'ARTIST') { %>
+    <h2>Anúncios abertos</h2>
+    <% if (listings.length === 0) { %><p>Não há anúncios abertos.</p><% } else { %>
+    <table>
+      <tr><th>Título</th><th>Pagamento</th><th>Contraproposta</th><th></th></tr>
+      <% listings.forEach((listing) => { %>
+      <tr>
+        <td><%= listing.title %></td>
+        <td><%= listing.payment %> €</td>
+        <td><%= listing.allowsCounterOffer ? 'Permitida' : 'Não permitida' %></td>
+        <td><a href="/listings/<%= listing.id %>/application">Candidatar</a></td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } %>
+  <% } else { %>
+    <h2>Candidaturas pendentes</h2>
+    <% if (applications.length === 0) { %><p>Não há candidaturas pendentes.</p><% } else { %>
+    <table>
+      <tr><th>Artista</th><th>Contraproposta</th><th></th></tr>
+      <% applications.forEach((application) => { %>
+      <tr>
+        <td><%= application.artistName %></td>
+        <td><%= application.counterOffer === null ? '—' : application.counterOffer + ' €' %></td>
+        <td><a href="/applications/<%= application.id %>/acceptance">Analisar</a></td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } %>
+  <% } %>
+</body>
 </html>

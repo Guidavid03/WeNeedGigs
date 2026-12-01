@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/app/WeNeedGigsApplication.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copyAssets.js",
     "start": "node dist/app/WeNeedGigsApplication.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

@@ -1,0 +1,14 @@
+<%# Login page (no equivalent in Iteration 3; support for UC02, out of scope). %>
+<!DOCTYPE html>
+<html lang="pt">
+<%- include('_head', { title: 'Entrar' }) %>
+<body>
+  <h1>WeNeedGigs</h1>
+  <% if (message) { %><%- include('result', { message, kind: 'error' }) %><% } %>
+  <form method="post" action="/login">
+    <label>Utilizador <input name="username" required autofocus></label>
+    <label>Palavra-passe <input name="password" type="password" required></label>
+    <button type="submit">Entrar</button>
+  </form>
+</body>
+</html>
