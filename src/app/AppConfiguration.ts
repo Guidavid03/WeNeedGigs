@@ -20,6 +20,7 @@ import { ApplicationService } from '../domain/services/ApplicationService';
 import { AuthenticationService } from '../domain/services/AuthenticationService';
 import { ConsultationService } from '../domain/services/ConsultationService';
 import { NotificationService } from '../domain/services/NotificationService';
+import { Clock } from '../domain/services/Clock';
 import { SystemClock } from '../domain/services/SystemClock';
 import { AcceptancePresenter } from '../presentation/AcceptancePresenter';
 import { ApplicationPresenter } from '../presentation/ApplicationPresenter';
@@ -40,6 +41,7 @@ export class AppConfiguration {
   private applicationService!: ApplicationService;
   private consultationService!: ConsultationService;
   private authenticationService!: AuthenticationService;
+  private clock!: Clock;
   private applicationPresenter!: ApplicationPresenter;
   private acceptancePresenter!: AcceptancePresenter;
   private homePresenter!: HomePresenter;
@@ -61,17 +63,17 @@ export class AppConfiguration {
 
   /** Creates the clock and the services. */
   createServices(): void {
-    const clock = new SystemClock();
-    const notificationService = new NotificationService(this.notificationRepository, clock);
+    this.clock = new SystemClock();
+    const notificationService = new NotificationService(this.notificationRepository, this.clock);
     this.applicationService = new ApplicationService(
       this.listingRepository,
       this.applicationRepository,
       this.agreementRepository,
       notificationService,
-      clock,
+      this.clock,
       this.transaction,
     );
-    this.consultationService = new ConsultationService(this.consultationRepository);
+    this.consultationService = new ConsultationService(this.consultationRepository, this.clock);
     this.authenticationService = new AuthenticationService(this.userRepository);
   }
 
@@ -105,7 +107,6 @@ export class AppConfiguration {
     server.get('/listings/:id/applications', venueOnly, (req, res) => this.listingPresenter.showVenueApplications(req, res));
     server.get('/listings/:id/application', artistOnly, (req, res) => this.applicationPresenter.start(req, res));
     server.post('/listings/:id/application', artistOnly, (req, res) => this.applicationPresenter.confirm(req, res));
-    server.get('/applications/:id/acceptance', venueOnly, (req, res) => this.acceptancePresenter.start(req, res));
     server.post('/applications/:id/acceptance', venueOnly, (req, res) => this.acceptancePresenter.confirm(req, res));
   }
 }

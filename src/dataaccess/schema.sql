@@ -14,10 +14,21 @@ CREATE TABLE IF NOT EXISTS listing (
   id                   INTEGER PRIMARY KEY AUTOINCREMENT,
   state                TEXT NOT NULL CHECK (state IN ('OPEN', 'AGREED', 'CLOSED')),
   title                TEXT NOT NULL,
+  description          TEXT NOT NULL DEFAULT '',
+  location             TEXT NOT NULL DEFAULT '',
   payment              REAL NOT NULL,
   starts_at            TEXT NOT NULL,
+  ends_at              TEXT NOT NULL DEFAULT '',
   allows_counter_offer INTEGER NOT NULL CHECK (allows_counter_offer IN (0, 1)),
+  number_elements      INTEGER,
+  material              TEXT,
   venue_username       TEXT NOT NULL REFERENCES user(username)
+);
+
+CREATE TABLE IF NOT EXISTS listing_genre (
+  listing_id INTEGER NOT NULL REFERENCES listing(id) ON DELETE CASCADE,
+  genre      TEXT NOT NULL,
+  PRIMARY KEY (listing_id, genre)
 );
 
 CREATE TABLE IF NOT EXISTS application (

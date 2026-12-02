@@ -18,6 +18,9 @@ export class HomePresenter {
     const artistApplications = accountType === 'ARTIST'
       ? this.consultationService.listArtistApplications(username)
       : [];
+    const venueListings = accountType === 'VENUE'
+      ? this.consultationService.listVenueListings(username)
+      : [];
 
     response.render('home', {
       username,
@@ -26,9 +29,11 @@ export class HomePresenter {
       artistApplications,
       activeApplicationCount: artistApplications.filter((a) => a.state === ApplicationState.PENDING).length,
       acceptedApplicationCount: artistApplications.filter((a) => a.state === ApplicationState.ACCEPTED).length,
-      venueListings: accountType === 'VENUE'
-        ? this.consultationService.listVenueListings(username)
-        : [],
+      venueListings,
+      activeListingCount: venueListings.filter((listing) => listing.acceptingApplications).length,
+      activeAgreementCount: accountType === 'VENUE'
+        ? this.consultationService.countActiveAgreements(username)
+        : 0,
     });
   }
 }

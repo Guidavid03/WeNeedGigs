@@ -4,6 +4,7 @@ import { Application } from '../domain/entities/Application';
 import { ApplicationState } from '../domain/entities/ApplicationState';
 import { Listing } from '../domain/entities/Listing';
 import { ListingState } from '../domain/entities/ListingState';
+import { ListingDetails } from '../domain/entities/Listing';
 import { ApplicationRepository } from './ApplicationRepository';
 
 type ApplicationRow = {
@@ -14,15 +15,27 @@ type ApplicationRow = {
   listing_id: number;
   listing_state: string;
   starts_at: string;
+  ends_at: string;
   allows_counter_offer: number;
   venue_username: string;
+  title: string;
+  description: string;
+  location: string;
+  payment: number;
+  genres: string;
+  number_elements: number | null;
+  material: string | null;
 };
 
 const SELECT_WITH_LISTING = `
   SELECT a.id, a.state, a.artist_username, a.counter_offer,
          l.id AS listing_id, l.state AS listing_state, l.starts_at,
-         l.allows_counter_offer, l.venue_username
-  FROM application a JOIN listing l ON l.id = a.listing_id`;
+         l.ends_at, l.allows_counter_offer, l.venue_username, l.title, l.description,
+         l.location, l.payment, l.number_elements, l.material,
+         COALESCE(GROUP_CONCAT(DISTINCT g.genre), '') AS genres
+  FROM application a
+  JOIN listing l ON l.id = a.listing_id
+  LEFT JOIN listing_genre g ON g.listing_id = l.id`;
 
 export class ApplicationRepositorySql implements ApplicationRepository {
   constructor(private readonly db: Database.Database) {}
@@ -45,7 +58,7 @@ export class ApplicationRepositorySql implements ApplicationRepository {
 
   /** Joins the listing to rebuild the Application with its Listing. */
   get(applicationId: number): Application | null {
-    const row = this.db.prepare(`${SELECT_WITH_LISTING} WHERE a.id = ?`).get(applicationId) as
+    const row = this.db.prepare(`${SELECT_WITH_LISTING} WHERE a.id = ? GROUP BY a.id`).get(applicationId) as
       | ApplicationRow
       | undefined;
     return row === undefined ? null : this.toApplication(row);
@@ -68,7 +81,7 @@ export class ApplicationRepositorySql implements ApplicationRepository {
 
   getOtherPending(application: Application): Application[] {
     const rows = this.db
-      .prepare(`${SELECT_WITH_LISTING} WHERE a.listing_id = ? AND a.id <> ? AND a.state = ?`)
+      .prepare(`${SELECT_WITH_LISTING} WHERE a.listing_id = ? AND a.id <> ? AND a.state = ? GROUP BY a.id`)
       .all(application.getListing().getId(), application.getId(), ApplicationState.PENDING) as ApplicationRow[];
     return rows.map((row) => this.toApplication(row));
   }
@@ -80,6 +93,7 @@ export class ApplicationRepositorySql implements ApplicationRepository {
       new Date(row.starts_at),
       row.allows_counter_offer === 1,
       row.venue_username,
+      this.toListingDetails(row),
     );
     return new Application(
       row.state as ApplicationState,
@@ -88,5 +102,18 @@ export class ApplicationRepositorySql implements ApplicationRepository {
       row.counter_offer,
       row.id,
     );
+  }
+
+  private toListingDetails(row: ApplicationRow): ListingDetails {
+    return {
+      title: row.title,
+      description: row.description,
+      location: row.location,
+      endsAt: new Date(row.ends_at || row.starts_at),
+      payment: row.payment,
+      genres: row.genres === '' ? ['Música ao vivo'] : row.genres.split(','),
+      numberElements: row.number_elements,
+      material: row.material,
+    };
   }
 }

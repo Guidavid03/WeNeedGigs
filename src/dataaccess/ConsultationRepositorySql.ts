@@ -6,15 +6,43 @@ import { ArtistApplicationData } from '../domain/dtos/ArtistApplicationData';
 import { ApplicationState } from '../domain/entities/ApplicationState';
 import { ListingState } from '../domain/entities/ListingState';
 import { VenueListingData } from '../domain/dtos/VenueListingData';
+import { ApplicationDetailsData } from '../domain/dtos/ApplicationDetailsData';
 import { ConsultationRepository } from './ConsultationRepository';
 
-type ListingRow = { id: number; title: string; payment: number; starts_at: string; allows_counter_offer: number };
-type ReceivedRow = { id: number; artist_name: string; counter_offer: number | null; state: string };
-type VenueListingRow = {
+type ListingRow = {
   id: number;
   title: string;
+  description: string;
+  location: string;
   payment: number;
   starts_at: string;
+  ends_at: string;
+  allows_counter_offer: number;
+  genres: string;
+  number_elements: number | null;
+  material: string | null;
+};
+type ReceivedRow = { id: number; artist_username: string; artist_name: string; counter_offer: number | null; state: string };
+type ApplicationDetailsRow = {
+  application_id: number;
+  artist_username: string;
+  artist_name: string;
+  counter_offer: number | null;
+  application_state: string;
+  listing_id: number;
+  title: string;
+  description: string;
+  location: string;
+  payment: number;
+  starts_at: string;
+  ends_at: string;
+  allows_counter_offer: number;
+  number_elements: number | null;
+  material: string | null;
+  genres: string;
+  listing_state: string;
+};
+type VenueListingRow = ListingRow & {
   state: string;
   application_count: number;
 };
@@ -27,9 +55,13 @@ type ArtistApplicationRow = {
   counter_offer: number | null;
 };
 
-const LISTING_COLUMNS = 'id, title, payment, starts_at, allows_counter_offer';
+const LISTING_FIELDS = `
+  l.id, l.title, l.description, l.location, l.payment, l.starts_at, l.ends_at,
+  l.allows_counter_offer, l.number_elements, l.material,
+  COALESCE(GROUP_CONCAT(DISTINCT g.genre), '') AS genres`;
+const LISTING_FROM = `FROM listing l LEFT JOIN listing_genre g ON g.listing_id = l.id`;
 const RECEIVED_SELECT = `
-  SELECT a.id, u.name AS artist_name, a.counter_offer, a.state
+  SELECT a.id, a.artist_username, u.name AS artist_name, a.counter_offer, a.state
   FROM application a
   JOIN user u ON u.username = a.artist_username
   JOIN listing l ON l.id = a.listing_id`;
@@ -39,22 +71,56 @@ export class ConsultationRepositorySql implements ConsultationRepository {
 
   getListingData(listingId: number): ListingData | null {
     const row = this.db
-      .prepare(`SELECT ${LISTING_COLUMNS} FROM listing WHERE id = ?`)
+      .prepare(`SELECT ${LISTING_FIELDS} ${LISTING_FROM} WHERE l.id = ? GROUP BY l.id`)
       .get(listingId) as ListingRow | undefined;
     return row === undefined ? null : this.toListingData(row);
   }
 
-  getReceivedApplicationData(applicationId: number, venueUsername: string): ReceivedApplicationData | null {
-    const row = this.db.prepare(`${RECEIVED_SELECT} WHERE a.id = ? AND l.venue_username = ?`).get(applicationId, venueUsername) as
-      | ReceivedRow
-      | undefined;
-    return row === undefined ? null : this.toReceivedData(row);
+  getApplicationDetails(applicationId: number, venueUsername: string): ApplicationDetailsData | null {
+    const row = this.db.prepare(`
+      SELECT a.id AS application_id, a.artist_username, u.name AS artist_name,
+             a.counter_offer, a.state AS application_state,
+             l.id AS listing_id, l.title, l.description, l.location, l.payment,
+             l.starts_at, l.ends_at, l.allows_counter_offer, l.number_elements, l.material,
+             l.state AS listing_state, COALESCE(GROUP_CONCAT(DISTINCT g.genre), '') AS genres
+      FROM application a
+      JOIN user u ON u.username = a.artist_username
+      JOIN listing l ON l.id = a.listing_id
+      LEFT JOIN listing_genre g ON g.listing_id = l.id
+      WHERE a.id = ? AND l.venue_username = ?
+      GROUP BY a.id`).get(applicationId, venueUsername) as ApplicationDetailsRow | undefined;
+    if (row === undefined) return null;
+
+    const listingData = this.toListingData({
+      id: row.listing_id,
+      title: row.title,
+      description: row.description,
+      location: row.location,
+      payment: row.payment,
+      starts_at: row.starts_at,
+      ends_at: row.ends_at,
+      allows_counter_offer: row.allows_counter_offer,
+      number_elements: row.number_elements,
+      material: row.material,
+      genres: row.genres,
+    });
+    return {
+      application: {
+        id: row.application_id,
+        artistUsername: row.artist_username,
+        artistName: row.artist_name,
+        counterOffer: row.counter_offer,
+        state: row.application_state as ApplicationState,
+      },
+      listing: listingData,
+      listingState: row.listing_state as ListingState,
+    };
   }
 
-  listOpenListings(): ListingData[] {
+  listOpenListings(earliestStart: Date): ListingData[] {
     const rows = this.db
-      .prepare(`SELECT ${LISTING_COLUMNS} FROM listing WHERE state = 'OPEN' ORDER BY starts_at`)
-      .all() as ListingRow[];
+      .prepare(`SELECT ${LISTING_FIELDS} ${LISTING_FROM} WHERE l.state = 'OPEN' AND l.starts_at > ? GROUP BY l.id ORDER BY l.starts_at`)
+      .all(earliestStart.toISOString()) as ListingRow[];
     return rows.map((row) => this.toListingData(row));
   }
 
@@ -77,27 +143,37 @@ export class ConsultationRepositorySql implements ConsultationRepository {
     }));
   }
 
-  listVenueListings(venueUsername: string): VenueListingData[] {
+  listVenueListings(venueUsername: string, earliestStart: Date): VenueListingData[] {
     const rows = this.db
       .prepare(`
-        SELECT l.id, l.title, l.payment, l.starts_at, l.state, COUNT(a.id) AS application_count
-        FROM listing l
+        SELECT ${LISTING_FIELDS}, l.state, COUNT(DISTINCT a.id) AS application_count
+        ${LISTING_FROM}
         LEFT JOIN application a ON a.listing_id = l.id
         WHERE l.venue_username = ?
         GROUP BY l.id
         ORDER BY l.starts_at`)
       .all(venueUsername) as VenueListingRow[];
-    return rows.map((row) => this.toVenueListingData(row));
+    return rows.map((row) => this.toVenueListingData(row, earliestStart));
   }
 
-  getVenueListingData(listingId: number, venueUsername: string): VenueListingData | null {
+  getVenueListingData(listingId: number, venueUsername: string, earliestStart: Date): VenueListingData | null {
     const row = this.db.prepare(`
-      SELECT l.id, l.title, l.payment, l.starts_at, l.state, COUNT(a.id) AS application_count
-      FROM listing l
+      SELECT ${LISTING_FIELDS}, l.state, COUNT(DISTINCT a.id) AS application_count
+      ${LISTING_FROM}
       LEFT JOIN application a ON a.listing_id = l.id
       WHERE l.id = ? AND l.venue_username = ?
       GROUP BY l.id`).get(listingId, venueUsername) as VenueListingRow | undefined;
-    return row === undefined ? null : this.toVenueListingData(row);
+    return row === undefined ? null : this.toVenueListingData(row, earliestStart);
+  }
+
+  countActiveAgreements(venueUsername: string): number {
+    const row = this.db.prepare(`
+      SELECT COUNT(*) AS count
+      FROM agreement g
+      JOIN application a ON a.id = g.application_id
+      JOIN listing l ON l.id = a.listing_id
+      WHERE l.venue_username = ? AND g.state = 'ACTIVE'`).get(venueUsername) as { count: number };
+    return row.count;
   }
 
   listApplicationsForListing(listingId: number, venueUsername: string): ReceivedApplicationData[] {
@@ -108,32 +184,39 @@ export class ConsultationRepositorySql implements ConsultationRepository {
   }
 
   private toListingData(row: ListingRow): ListingData {
+    const startsAt = new Date(row.starts_at);
     return {
       id: row.id,
       title: row.title,
+      description: row.description,
+      location: row.location,
       payment: row.payment,
-      startsAt: new Date(row.starts_at),
+      startsAt,
+      endsAt: new Date(row.ends_at),
+      deadline: new Date(startsAt.getTime() - 7 * 24 * 60 * 60 * 1000),
       allowsCounterOffer: row.allows_counter_offer === 1,
+      genres: row.genres === '' ? [] : row.genres.split(','),
+      numberElements: row.number_elements,
+      material: row.material,
     };
   }
 
   private toReceivedData(row: ReceivedRow): ReceivedApplicationData {
     return {
       id: row.id,
+      artistUsername: row.artist_username,
       artistName: row.artist_name,
       counterOffer: row.counter_offer,
       state: row.state as ApplicationState,
     };
   }
 
-  private toVenueListingData(row: VenueListingRow): VenueListingData {
+  private toVenueListingData(row: VenueListingRow, earliestStart: Date): VenueListingData {
     return {
-      id: row.id,
-      title: row.title,
-      payment: row.payment,
-      startsAt: new Date(row.starts_at),
+      ...this.toListingData(row),
       state: row.state as ListingState,
       applicationCount: row.application_count,
+      acceptingApplications: row.state === ListingState.OPEN && row.starts_at > earliestStart.toISOString(),
     };
   }
 }

@@ -1,51 +1,32 @@
-// Acceptance presenter (ApresentadorAceitacao). Iteration 3, 4.1 and 6.2: handles UC11 (Aceitar candidatura) on the web.
 import { Request, Response } from 'express';
-import { ReceivedApplicationData } from '../domain/dtos/ReceivedApplicationData';
+import { ApplicationDetailsData } from '../domain/dtos/ApplicationDetailsData';
 import { ApplicationService } from '../domain/services/ApplicationService';
 import { ConsultationService } from '../domain/services/ConsultationService';
 
+/** Presenter for the Venue's analysis and acceptance of a candidature (UC11). */
 export class AcceptancePresenter {
   constructor(
     private readonly applicationService: ApplicationService,
     private readonly consultationService: ConsultationService,
   ) {}
 
-  /** Start (iniciar). GET /applications/:id/acceptance: renders the confirmation page. */
-  start(request: Request, response: Response): void {
-    const application = this.findApplication(request, request.session.username!);
-    if (application === null) {
-      response.status(404).send('Candidatura não encontrada.');
-      return;
-    }
-    response.render('acceptance', { application, message: null, kind: 'error' });
-  }
-
-  /** Confirm (confirmar). POST /applications/:id/acceptance: success is Post/Redirect/Get; error shows the page again with the message. */
   confirm(request: Request, response: Response): void {
-    const application = this.findApplication(request, request.session.username!);
-    if (application === null) {
-      response.status(404).send('Candidatura não encontrada.');
-      return;
-    }
+    const details = this.findDetails(request, response);
+    if (details === null) return;
 
-    // requireAccountType guarantees an authenticated session at this point.
-    const username = request.session.username!;
-    if (this.applicationService.accept(username, application.id)) {
-      request.session.flash = 'Candidatura aceite com sucesso.';
-      response.redirect('/');
-      return;
-    }
-    response.status(400).render('acceptance', {
-      application,
-      message: 'Não foi possível aceitar a candidatura. Já não está pendente, o anúncio já tem acordo ou o prazo limite foi atingido.',
-      kind: 'error',
-    });
+    const venueUsername = request.session.username!;
+    const accepted = this.applicationService.accept(venueUsername, details.application.id);
+    const result = accepted ? 'success' : 'error';
+    response.redirect(`/listings/${details.listing.id}/applications?acceptance=${result}`);
   }
 
-  private findApplication(request: Request, venueUsername: string): ReceivedApplicationData | null {
-    const id = Number(request.params.id);
-    return Number.isInteger(id)
-      ? this.consultationService.getReceivedApplicationData(id, venueUsername)
+  private findDetails(request: Request, response: Response): ApplicationDetailsData | null {
+    const applicationId = Number(request.params.id);
+    const venueUsername = request.session.username!;
+    const details = Number.isInteger(applicationId)
+      ? this.consultationService.getApplicationDetails(applicationId, venueUsername)
       : null;
+    if (details === null) response.status(404).send('Candidatura não encontrada.');
+    return details;
   }
 }

@@ -18,7 +18,7 @@ export class ApplicationPresenter {
       response.status(404).send('Anúncio não encontrado.');
       return;
     }
-    response.render('application', { listing, message: null, kind: 'error' });
+    response.render('application', this.viewData(request, listing, null));
   }
 
   /**
@@ -36,7 +36,7 @@ export class ApplicationPresenter {
     if (counterOffer === 'invalid') {
       response
         .status(400)
-        .render('application', { listing, message: 'O valor da contraproposta é inválido.', kind: 'error' });
+        .render('application', this.viewData(request, listing, 'O valor da contraproposta é inválido.'));
       return;
     }
 
@@ -48,16 +48,27 @@ export class ApplicationPresenter {
       response.redirect('/');
       return;
     }
-    response.status(400).render('application', {
+    response.status(400).render('application', this.viewData(
+      request,
       listing,
-      message: 'Não foi possível apresentar a candidatura. Verifique se o anúncio ainda aceita candidaturas.',
-      kind: 'error',
-    });
+      'Não foi possível apresentar a candidatura. Verifique se o anúncio ainda aceita candidaturas.',
+    ));
   }
 
   private findListing(request: Request): ListingData | null {
     const id = Number(request.params.id);
     return Number.isInteger(id) ? this.consultationService.getListingData(id) : null;
+  }
+
+  private viewData(request: Request, listing: ListingData, message: string | null) {
+    const canApply = this.consultationService.listOpenListings().some((openListing) => openListing.id === listing.id);
+    return {
+      username: request.session.username!,
+      listing,
+      canApply,
+      message,
+      kind: 'error',
+    };
   }
 
   /** Empty means no counter offer; otherwise it must be a positive number. */

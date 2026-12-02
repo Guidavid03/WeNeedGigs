@@ -31,9 +31,18 @@ export class ListingPresenter {
       return;
     }
 
+    const acceptanceResult = request.query.acceptance;
+    const acceptanceMessage = acceptanceResult === 'success'
+      ? 'Candidatura aceite. O anúncio foi acordado.'
+      : acceptanceResult === 'error'
+        ? 'Não foi possível aceitar a candidatura. Confirme o estado da candidatura, do anúncio e o prazo.'
+        : null;
+
     response.render('listingApplications', {
       venueUsername,
       listing,
+      acceptanceMessage,
+      acceptanceKind: acceptanceResult === 'success' ? 'success' : 'error',
       applications: this.consultationService.listApplicationsForListing(listingId, venueUsername),
     });
   }

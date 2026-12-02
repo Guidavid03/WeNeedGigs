@@ -21,7 +21,7 @@
         </a>
         <% if (accountType === 'ARTIST') { %>
           <a href="/listings" class="nav-item">
-            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Zm12-2a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Z"/></svg></span>
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg></span>
             <span>An&uacute;ncios</span>
           </a>
         <% } else { %>
@@ -98,14 +98,39 @@
             <% } %>
           </section>
         <% } else { %>
+          <section class="application-stats" aria-label="Resumo dos anúncios e acordos">
+            <article class="application-stat"><span class="application-stat-value"><%= activeListingCount %></span><span class="application-stat-label">Anúncios abertos</span></article>
+            <article class="application-stat"><span class="application-stat-value"><%= activeAgreementCount %></span><span class="application-stat-label">Acordos ativos</span></article>
+          </section>
           <section class="dashboard-section" id="anuncios">
-            <div class="section-heading"><div><h2>Os meus an&uacute;ncios</h2><p>Consulte as candidaturas recebidas em cada oportunidade.</p></div><span class="section-count"><%= venueListings.length %></span></div>
+            <div class="section-heading"><div><h2>Os meus anúncios</h2><p>Consulte as candidaturas recebidas em cada oportunidade.</p></div><span class="section-count"><%= venueListings.length %></span></div>
             <% if (venueListings.length === 0) { %>
-              <div class="empty-state"><h3>Ainda n&atilde;o publicou an&uacute;ncios</h3><p>Os seus an&uacute;ncios e as candidaturas recebidas aparecer&atilde;o aqui.</p></div>
+              <div class="empty-state"><h3>Ainda não publicou anúncios</h3><p>Os seus anúncios e as candidaturas recebidas aparecerão aqui.</p></div>
             <% } else { %>
-              <div class="application-list">
+              <div class="listing-grid venue-listing-grid">
                 <% venueListings.forEach((listing) => { %>
-                  <article class="application-card venue-listing-card"><div class="application-info"><h3><%= listing.title %></h3><p>Data: <%= listing.startsAt.toLocaleDateString('pt-PT') %> &middot; <%= listing.payment %> &euro; &middot; Estado: <%= listing.state === 'OPEN' ? 'Aberto' : listing.state === 'AGREED' ? 'Acordado' : 'Encerrado' %></p></div><a class="primary-button" href="/listings/<%= listing.id %>/applications">Ver <%= listing.applicationCount %> candidaturas <span aria-hidden="true">&rarr;</span></a></article>
+                  <article class="listing-card venue-listing-card">
+                    <div class="listing-card-top">
+                      <span class="listing-tag"><%= listing.state === 'OPEN' ? (listing.acceptingApplications ? 'Aberto' : 'Prazo de candidatura terminado') : listing.state === 'AGREED' ? 'Acordado' : 'Encerrado' %></span>
+                      <span class="listing-payment"><%= listing.payment %> &euro;</span>
+                    </div>
+                    <h3><%= listing.title %></h3>
+                    <p class="listing-description"><%= listing.description %></p>
+                    <dl class="listing-details">
+                      <div><dt>Local</dt><dd><%= listing.location %></dd></div>
+                      <div><dt>Início</dt><dd><%= listing.startsAt.toLocaleString('pt-PT') %></dd></div>
+                      <div><dt>Fim</dt><dd><%= listing.endsAt.toLocaleString('pt-PT') %></dd></div>
+                      <div><dt>Prazo limite</dt><dd><%= listing.deadline.toLocaleString('pt-PT') %></dd></div>
+                      <div><dt>Géneros</dt><dd><%= listing.genres.join(', ') %></dd></div>
+                      <% if (listing.numberElements !== null) { %><div><dt>Número de elementos</dt><dd><%= listing.numberElements %></dd></div><% } %>
+                      <div><dt>Contraproposta</dt><dd><%= listing.allowsCounterOffer ? 'Permitida' : 'Não permitida' %></dd></div>
+                      <% if (listing.material !== null) { %><div><dt>Material</dt><dd><%= listing.material %></dd></div><% } %>
+                    </dl>
+                    <div class="listing-card-footer">
+                      <span class="listing-condition"><%= listing.applicationCount %> candidaturas</span>
+                      <a class="primary-button" href="/listings/<%= listing.id %>/applications">Ver candidaturas <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                  </article>
                 <% }) %>
               </div>
             <% } %>

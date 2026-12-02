@@ -27,10 +27,20 @@
               <article class="listing-card">
                 <div class="listing-card-top"><span class="listing-tag">Anúncio aberto</span><span class="listing-payment"><%= listing.payment %> €</span></div>
                 <h3><%= listing.title %></h3>
-                <p class="listing-description">Data: <%= listing.startsAt.toLocaleDateString('pt-PT') %></p>
+                <p class="listing-description"><%= listing.description %></p>
+                <dl class="listing-details">
+                  <div><dt>Local</dt><dd><%= listing.location %></dd></div>
+                  <div><dt>Início</dt><dd><%= listing.startsAt.toLocaleString('pt-PT') %></dd></div>
+                  <div><dt>Fim</dt><dd><%= listing.endsAt.toLocaleString('pt-PT') %></dd></div>
+                  <div><dt>Prazo limite</dt><dd><%= listing.deadline.toLocaleString('pt-PT') %></dd></div>
+                  <div><dt>Géneros</dt><dd><%= listing.genres.join(', ') %></dd></div>
+                  <% if (listing.numberElements !== null) { %><div><dt>Número de elementos</dt><dd><%= listing.numberElements %></dd></div><% } %>
+                  <div><dt>Contraproposta</dt><dd><%= listing.allowsCounterOffer ? 'Permitida' : 'Não permitida' %></dd></div>
+                  <% if (listing.material !== null) { %><div><dt>Material</dt><dd><%= listing.material %></dd></div><% } %>
+                </dl>
                 <div class="listing-card-footer">
                   <% if (accountType === 'ARTIST') { %>
-                    <a class="primary-button" href="/listings/<%= listing.id %>/application">Candidatar-me <span aria-hidden="true">→</span></a>
+                    <a class="primary-button" href="/listings/<%= listing.id %>/application">Saber mais <span aria-hidden="true">→</span></a>
                   <% } else { %>
                     <span class="listing-condition">Publicado por um espaço</span>
                   <% } %>
