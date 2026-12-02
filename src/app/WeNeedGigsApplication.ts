@@ -14,6 +14,10 @@ export class WeNeedGigsApplication {
     server.set('view engine', 'ejs');
     server.set('views', path.join(__dirname, '..', 'presentation', 'views'));
 
+    server.use(
+      express.static(path.join(__dirname, '..', 'presentation', 'public')),
+    );
+
     const configuration = new AppConfiguration(db);
     configuration.createRepositories();
     configuration.createServices();

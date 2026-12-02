@@ -1,0 +1,106 @@
+/* Global styles */
+
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #172b45;
+  background: #f5f7fa;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  --color-navy: #071d35;
+  --color-navy-light: #102e50;
+  --color-blue: #075bd8;
+  --color-blue-hover: #064bb2;
+
+  --color-text: #172b45;
+  --color-muted: #74849a;
+
+  --color-border: #dce5ef;
+  --color-surface: #ffffff;
+  --color-background: #f5f7fa;
+
+  --color-success: #16834d;
+  --color-success-bg: #e6f6ed;
+
+  --color-error: #c43b45;
+  --color-error-bg: #fff0f0;
+
+  --radius-sm: 5px;
+  --radius-md: 9px;
+  --radius-lg: 13px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: var(--color-blue);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Existing application pages */
+
+body:not(.login-page) {
+  max-width: 42rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+body:not(.login-page) table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+body:not(.login-page) th,
+body:not(.login-page) td {
+  padding: .6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+body:not(.login-page) label,
+body:not(.login-page) input {
+  display: block;
+  margin: .4rem 0;
+}
+
+body:not(.login-page) .message {
+  padding: .75rem 1rem;
+  margin: 1rem 0;
+  border-radius: var(--radius-md);
+}
+
+body:not(.login-page) .success {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+body:not(.login-page) .error {
+  color: var(--color-error);
+  background: var(--color-error-bg);
+}
+
+body:not(.login-page) form.inline {
+  display: inline;
+}

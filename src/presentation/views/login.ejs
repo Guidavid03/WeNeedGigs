@@ -1,14 +1,129 @@
-<%# Login page (no equivalent in Iteration 3; support for UC02, out of scope). %>
+
 <!DOCTYPE html>
 <html lang="pt">
-<%- include('_head', { title: 'Entrar' }) %>
-<body>
-  <h1>WeNeedGigs</h1>
-  <% if (message) { %><%- include('result', { message, kind: 'error' }) %><% } %>
-  <form method="post" action="/login">
-    <label>Utilizador <input name="username" required autofocus></label>
-    <label>Palavra-passe <input name="password" type="password" required></label>
-    <button type="submit">Entrar</button>
-  </form>
+<%- include('_head', { title: 'Entrar', stylesheet: 'login.css' }) %>
+
+<body class="login-page">
+  <main class="login-container">
+
+    <!-- Brand panel -->
+    <section class="login-brand">
+
+      <a class="brand-logo" href="/" aria-label="WeNeedGigs">
+        <img
+          src="/assets/logo/guitar.svg"
+          alt=""
+          class="brand-logo-icon"
+        >
+        <span>WeNeedGigs</span>
+      </a>
+
+      <div class="brand-message">
+        <h1>A música não<br>se faz sozinha.</h1>
+        <p>
+          Aproximamos artistas e espaços ao criar mais oportunidades de música ao vivo nas comunidade locais.
+        </p>
+      </div>
+
+      <!-- Musicians illustration -->
+      <div class="concert-illustration">
+
+        <img
+          src="/assets/illustrations/guitarist.svg"
+          class="stage-musician guitarist"
+          alt=""
+        >
+
+        <img
+          src="/assets/illustrations/singer.svg"
+          class="stage-musician singer"
+          alt=""
+        >
+
+        <img
+          src="/assets/illustrations/drummer.svg"
+          class="stage-musician drummer"
+          alt=""
+        >
+
+        <div class="stage-floor"></div>
+      </div>
+
+      <div class="brand-footer-space"></div>
+
+    </section>
+
+    <!-- Authentication panel -->
+    <section class="login-content">
+
+      <div class="login-form-wrapper">
+
+        <div class="mobile-brand">
+          <a class="brand-logo" href="/">
+            <img
+              src="/assets/logo/guitar.svg"
+              alt=""
+              class="brand-logo-icon"
+            >
+            <span>WeNeedGigs</span>
+          </a>
+        </div>
+
+        <div class="login-heading">
+          <h2>Bem-vindo!</h2>
+          <p>Entre na sua conta / Faça um novo registo</p>
+        </div>
+
+        <% if (message) { %>
+          <%- include('result', { message, kind: 'error' }) %>
+        <% } %>
+
+        <form class="login-form" method="post" action="/login">
+
+          <div class="form-field">
+            <label for="username">Nome de utilizador</label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              placeholder="Introduza o seu nome de utilizador"
+              autocomplete="username"
+              required
+              autofocus
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="password">Palavra-passe</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Introduza a sua palavra-passe"
+              autocomplete="current-password"
+              required
+            >
+          </div>
+
+          <button class="login-submit" type="submit">
+            Entrar
+            <span aria-hidden="true">→</span>
+          </button>
+
+        </form>
+
+        <div class="login-registration">
+          <span>Ainda não tem conta?</span>
+          <span class="registration-link">Registe-se</span>
+        </div>
+      </div>
+
+      <footer class="login-footer">
+        © 2026 WeNeedGigs
+      </footer>
+
+    </section>
+
+  </main>
 </body>
 </html>

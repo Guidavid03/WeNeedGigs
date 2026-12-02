@@ -1,0 +1,500 @@
+
+/* =========================================
+   Login page
+   ========================================= */
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background:
+    radial-gradient(ellipse at 15% 15%, #e8f0f9 0%, transparent 50%),
+    #f2f5f9;
+}
+
+.login-container {
+  width: min(100% - 48px, 1100px);
+  min-height: 650px;
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  overflow: hidden;
+
+  background: var(--color-surface);
+  border: 1px solid #dce5ef;
+  border-radius: var(--radius-lg);
+
+  box-shadow:
+    0 12px 40px rgba(13, 37, 64, .09),
+    0 2px 6px rgba(13, 37, 64, .04);
+}
+
+/* =========================================
+   Brand panel
+   ========================================= */
+
+.login-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 42px 28px;
+  overflow: hidden;
+
+  color: #fff;
+  background:
+    radial-gradient(circle at 75% 65%, rgba(19, 79, 135, .32), transparent 50%),
+    linear-gradient(145deg, #102d4c, #061b33 75%);
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+
+  color: white;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -.7px;
+  text-decoration: none;
+}
+
+.brand-logo:hover {
+  text-decoration: none;
+}
+
+.brand-logo-icon {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+/* Brand message */
+
+.brand-message {
+  position: relative;
+  z-index: 2;
+  margin-top: 45px;
+}
+
+.brand-message h1 {
+  margin: 0 0 16px;
+  font-size: clamp(29px, 3vw, 34px);
+  line-height: 1.25;
+  letter-spacing: 0.3px;
+  font-weight: 700;
+}
+
+.brand-message p {
+  max-width: 330px;
+  margin: 0;
+  color: #c4d4e5;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* =========================================
+   Concert illustration
+   ========================================= */
+
+.concert-illustration {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  max-width: 420px;
+  height: 245px;
+
+  margin: auto auto 12px;
+  flex-shrink: 0;
+}
+
+/* Subtle background glow */
+
+.concert-illustration::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+
+  width: 250px;
+  height: 250px;
+  left: 50%;
+  bottom: -30px;
+  transform: translateX(-50%);
+
+  background: radial-gradient(
+    circle,
+    rgba(42, 100, 153, .24),
+    transparent 70%
+  );
+}
+
+/* Individual musicians */
+
+.stage-musician {
+  position: absolute;
+  bottom: 8px;
+
+  display: block;
+  width: auto;
+  object-fit: contain;
+
+  filter: drop-shadow(0 7px 12px rgba(0, 0, 0, .18));
+}
+
+.guitarist {
+  left: -12px;
+  height: 175px;
+  z-index: 1;
+}
+
+.singer {
+  left: 48%;
+  height: 185px;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.drummer {
+  right: -3px;
+  height: 165px;
+  z-index: 2;
+}
+
+/* Stage floor */
+
+.stage-floor {
+  position: absolute;
+  bottom: 0;
+  left: 4%;
+  right: 4%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(160, 190, 220, .45),
+    transparent
+  );
+}
+
+.brand-footer {
+  display: none;
+}
+
+.brand-footer-space {
+  height: 27px;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   Form panel
+   ========================================= */
+
+.login-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 75px 72px 35px;
+  background: #fff;
+}
+
+.login-form-wrapper {
+  width: 100%;
+  max-width: 430px;
+  margin: auto;
+}
+
+.login-heading {
+  margin-bottom: 42px;
+}
+
+.login-heading h2 {
+  margin: 0 0 9px;
+  color: #102642;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.5px;
+}
+
+.login-heading p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   Form
+   ========================================= */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 27px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-field label {
+  color: #344861;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.form-field input {
+  width: 100%;
+  height: 49px;
+  padding: 0 15px;
+
+  color: var(--color-text);
+  font-size: 14px;
+
+  background: #fff;
+  border: 1px solid #dce5ef;
+  border-radius: 6px;
+
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.form-field input::placeholder {
+  color: #a4b1c1;
+}
+
+.form-field input:hover {
+  border-color: #b6c8dc;
+}
+
+.form-field input:focus {
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 3px rgba(7, 91, 216, .10);
+}
+
+/* =========================================
+   Submit button
+   ========================================= */
+
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  height: 51px;
+  margin-top: 3px;
+
+  color: white;
+  background: linear-gradient(110deg, #075bd8, #0648ad);
+  border: none;
+  border-radius: 6px;
+
+  font-size: 14px;
+  font-weight: 650;
+
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+
+.login-submit:hover {
+  background: var(--color-blue-hover);
+  box-shadow: 0 5px 14px rgba(7, 91, 216, .2);
+}
+
+.login-submit:active {
+  transform: translateY(1px);
+}
+
+.login-submit span {
+  font-size: 17px;
+}
+
+/* =========================================
+   Registration
+   ========================================= */
+
+.login-registration {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+
+  margin-top: 28px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.registration-link {
+  color: var(--color-blue);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* =========================================
+   Account types
+   ========================================= */
+
+.account-types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin-top: 38px;
+}
+
+.account-type {
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  color: #334d69;
+  background: #fff;
+  border: 1px solid #e0e8f0;
+  border-radius: 8px;
+
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.account-icon {
+  color: var(--color-blue);
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* =========================================
+   Feedback
+   ========================================= */
+
+.login-form-wrapper .message {
+  padding: 12px 14px;
+  margin: -13px 0 20px;
+
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.login-form-wrapper .error {
+  color: #a82f39;
+  background: #fff0f0;
+  border: 1px solid #f6d5d8;
+}
+
+/* =========================================
+   Footer and mobile branding
+   ========================================= */
+
+.login-footer {
+  padding-top: 24px;
+  color: #9aa8b8;
+  font-size: 12px;
+  text-align: center;
+}
+
+.mobile-brand {
+  display: none;
+}
+
+/* =========================================
+   Responsive layout
+   ========================================= */
+
+@media (max-width: 760px) {
+  .login-page {
+    padding: 16px;
+  }
+
+  .login-container {
+    grid-template-columns: 1fr;
+    max-width: 470px;
+    min-height: auto;
+  }
+
+  .login-brand {
+    min-height: 185px;
+    padding: 25px 28px;
+  }
+
+  .brand-message {
+    margin-top: 25px;
+  }
+
+  .brand-message h1 {
+    font-size: 26px;
+  }
+
+  .brand-message p {
+    max-width: 280px;
+    font-size: 13px;
+  }
+
+  .concert-illustration,
+  .brand-footer {
+    display: none;
+  }
+
+  .login-content {
+    justify-content: center;
+    align-items: stretch;
+    padding: 38px 28px 25px;
+  }
+
+  .login-form-wrapper {
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .login-heading {
+    margin-bottom: 28px;
+  }
+
+  .login-heading h2 {
+    font-size: 23px;
+  }
+
+  .account-types {
+    margin-top: 30px;
+  }
+
+  .login-footer {
+    padding-top: 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .login-page {
+    padding: 8px;
+  }
+
+  .login-brand {
+    padding: 22px;
+  }
+
+  .login-content {
+    padding: 30px 20px 20px;
+  }
+}
+
+/* =========================================
+   Accessibility
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
