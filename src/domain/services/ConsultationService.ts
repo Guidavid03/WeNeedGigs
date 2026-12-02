@@ -2,6 +2,8 @@
 import { ConsultationRepository } from '../../dataaccess/ConsultationRepository';
 import { ListingData } from '../dtos/ListingData';
 import { ReceivedApplicationData } from '../dtos/ReceivedApplicationData';
+import { ArtistApplicationData } from '../dtos/ArtistApplicationData';
+import { VenueListingData } from '../dtos/VenueListingData';
 
 export class ConsultationService {
   constructor(private readonly consultationRepository: ConsultationRepository) {}
@@ -10,15 +12,27 @@ export class ConsultationService {
     return this.consultationRepository.getListingData(listingId);
   }
 
-  getReceivedApplicationData(applicationId: number): ReceivedApplicationData | null {
-    return this.consultationRepository.getReceivedApplicationData(applicationId);
+  getReceivedApplicationData(applicationId: number, venueUsername: string): ReceivedApplicationData | null {
+    return this.consultationRepository.getReceivedApplicationData(applicationId, venueUsername);
   }
 
   listOpenListings(): ListingData[] {
     return this.consultationRepository.listOpenListings();
   }
 
-  listPendingApplications(venueUsername: string): ReceivedApplicationData[] {
-    return this.consultationRepository.listPendingApplications(venueUsername);
+  listArtistApplications(artistUsername: string): ArtistApplicationData[] {
+    return this.consultationRepository.listArtistApplications(artistUsername);
+  }
+
+  listVenueListings(venueUsername: string): VenueListingData[] {
+    return this.consultationRepository.listVenueListings(venueUsername);
+  }
+
+  getVenueListingData(listingId: number, venueUsername: string): VenueListingData | null {
+    return this.consultationRepository.getVenueListingData(listingId, venueUsername);
+  }
+
+  listApplicationsForListing(listingId: number, venueUsername: string): ReceivedApplicationData[] {
+    return this.consultationRepository.listApplicationsForListing(listingId, venueUsername);
   }
 }

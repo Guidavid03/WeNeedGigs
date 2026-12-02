@@ -3,5 +3,6 @@ export type ListingData = {
   readonly id: number;
   readonly title: string;
   readonly payment: number;
+  readonly startsAt: Date;
   readonly allowsCounterOffer: boolean;
 };

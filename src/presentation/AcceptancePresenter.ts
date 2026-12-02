@@ -12,7 +12,7 @@ export class AcceptancePresenter {
 
   /** Start (iniciar). GET /applications/:id/acceptance: renders the confirmation page. */
   start(request: Request, response: Response): void {
-    const application = this.findApplication(request);
+    const application = this.findApplication(request, request.session.username!);
     if (application === null) {
       response.status(404).send('Candidatura não encontrada.');
       return;
@@ -22,7 +22,7 @@ export class AcceptancePresenter {
 
   /** Confirm (confirmar). POST /applications/:id/acceptance: success is Post/Redirect/Get; error shows the page again with the message. */
   confirm(request: Request, response: Response): void {
-    const application = this.findApplication(request);
+    const application = this.findApplication(request, request.session.username!);
     if (application === null) {
       response.status(404).send('Candidatura não encontrada.');
       return;
@@ -42,8 +42,10 @@ export class AcceptancePresenter {
     });
   }
 
-  private findApplication(request: Request): ReceivedApplicationData | null {
+  private findApplication(request: Request, venueUsername: string): ReceivedApplicationData | null {
     const id = Number(request.params.id);
-    return Number.isInteger(id) ? this.consultationService.getReceivedApplicationData(id) : null;
+    return Number.isInteger(id)
+      ? this.consultationService.getReceivedApplicationData(id, venueUsername)
+      : null;
   }
 }

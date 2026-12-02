@@ -1,6 +1,7 @@
-// Home presenter (no equivalent in Iteration 3; stands in for UC08 and UC10). Lists open listings (Artist) or pending applications (Venue).
+// Home presenter: prepares each account's dashboard using the consultation service.
 import { Request, Response } from 'express';
 import { ConsultationService } from '../domain/services/ConsultationService';
+import { ApplicationState } from '../domain/entities/ApplicationState';
 
 export class HomePresenter {
   constructor(private readonly consultationService: ConsultationService) {}
@@ -14,14 +15,20 @@ export class HomePresenter {
     }
     const flash = request.session.flash ?? null;
     delete request.session.flash;
+    const artistApplications = accountType === 'ARTIST'
+      ? this.consultationService.listArtistApplications(username)
+      : [];
 
     response.render('home', {
       username,
       accountType,
       flash,
-      listings: accountType === 'ARTIST' ? this.consultationService.listOpenListings() : [],
-      applications:
-        accountType === 'VENUE' ? this.consultationService.listPendingApplications(username) : [],
+      artistApplications,
+      activeApplicationCount: artistApplications.filter((a) => a.state === ApplicationState.PENDING).length,
+      acceptedApplicationCount: artistApplications.filter((a) => a.state === ApplicationState.ACCEPTED).length,
+      venueListings: accountType === 'VENUE'
+        ? this.consultationService.listVenueListings(username)
+        : [],
     });
   }
 }

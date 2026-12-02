@@ -25,6 +25,7 @@ import { AcceptancePresenter } from '../presentation/AcceptancePresenter';
 import { ApplicationPresenter } from '../presentation/ApplicationPresenter';
 import { HomePresenter } from '../presentation/HomePresenter';
 import { LoginPresenter } from '../presentation/LoginPresenter';
+import { ListingPresenter } from '../presentation/ListingPresenter';
 import { requireAccountType } from '../presentation/requireAccountType';
 
 export class AppConfiguration {
@@ -43,6 +44,7 @@ export class AppConfiguration {
   private acceptancePresenter!: AcceptancePresenter;
   private homePresenter!: HomePresenter;
   private loginPresenter!: LoginPresenter;
+  private listingPresenter!: ListingPresenter;
 
   constructor(private readonly db: Database.Database) {}
 
@@ -78,6 +80,7 @@ export class AppConfiguration {
     this.acceptancePresenter = new AcceptancePresenter(this.applicationService, this.consultationService);
     this.homePresenter = new HomePresenter(this.consultationService);
     this.loginPresenter = new LoginPresenter(this.authenticationService);
+    this.listingPresenter = new ListingPresenter(this.consultationService);
   }
 
   /** Registers the session, the form parsing and the routes; each use case route requires its account type (RNF02). */
@@ -95,9 +98,11 @@ export class AppConfiguration {
     server.get('/login', (req, res) => this.loginPresenter.showForm(req, res));
     server.post('/login', (req, res) => this.loginPresenter.login(req, res));
     server.post('/logout', (req, res) => this.loginPresenter.logout(req, res));
+    server.get('/listings', (req, res) => this.listingPresenter.showSearch(req, res));
 
     const artistOnly = requireAccountType('ARTIST');
     const venueOnly = requireAccountType('VENUE');
+    server.get('/listings/:id/applications', venueOnly, (req, res) => this.listingPresenter.showVenueApplications(req, res));
     server.get('/listings/:id/application', artistOnly, (req, res) => this.applicationPresenter.start(req, res));
     server.post('/listings/:id/application', artistOnly, (req, res) => this.applicationPresenter.confirm(req, res));
     server.get('/applications/:id/acceptance', venueOnly, (req, res) => this.acceptancePresenter.start(req, res));
