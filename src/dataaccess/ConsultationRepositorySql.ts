@@ -14,6 +14,7 @@ type ListingRow = {
   title: string;
   description: string;
   location: string;
+  venue_name: string;
   payment: number;
   starts_at: string;
   ends_at: string;
@@ -33,6 +34,7 @@ type ApplicationDetailsRow = {
   title: string;
   description: string;
   location: string;
+  venue_name: string;
   payment: number;
   starts_at: string;
   ends_at: string;
@@ -48,18 +50,20 @@ type VenueListingRow = ListingRow & {
 };
 type ArtistApplicationRow = {
   id: number;
+  listing_id: number;
   title: string;
-  payment: number;
+  location: string;
   starts_at: string;
+  ends_at: string;
+  venue_name: string;
   state: string;
-  counter_offer: number | null;
 };
 
 const LISTING_FIELDS = `
-  l.id, l.title, l.description, l.location, l.payment, l.starts_at, l.ends_at,
+  l.id, l.title, l.description, l.location, venue.name AS venue_name, l.payment, l.starts_at, l.ends_at,
   l.allows_counter_offer, l.number_elements, l.material,
   COALESCE(GROUP_CONCAT(DISTINCT g.genre), '') AS genres`;
-const LISTING_FROM = `FROM listing l LEFT JOIN listing_genre g ON g.listing_id = l.id`;
+const LISTING_FROM = `FROM listing l JOIN user venue ON venue.username = l.venue_username LEFT JOIN listing_genre g ON g.listing_id = l.id`;
 const RECEIVED_SELECT = `
   SELECT a.id, a.artist_username, u.name AS artist_name, a.counter_offer, a.state
   FROM application a
@@ -80,12 +84,13 @@ export class ConsultationRepositorySql implements ConsultationRepository {
     const row = this.db.prepare(`
       SELECT a.id AS application_id, a.artist_username, u.name AS artist_name,
              a.counter_offer, a.state AS application_state,
-             l.id AS listing_id, l.title, l.description, l.location, l.payment,
+             l.id AS listing_id, l.title, l.description, l.location, venue.name AS venue_name, l.payment,
              l.starts_at, l.ends_at, l.allows_counter_offer, l.number_elements, l.material,
              l.state AS listing_state, COALESCE(GROUP_CONCAT(DISTINCT g.genre), '') AS genres
       FROM application a
       JOIN user u ON u.username = a.artist_username
       JOIN listing l ON l.id = a.listing_id
+      JOIN user venue ON venue.username = l.venue_username
       LEFT JOIN listing_genre g ON g.listing_id = l.id
       WHERE a.id = ? AND l.venue_username = ?
       GROUP BY a.id`).get(applicationId, venueUsername) as ApplicationDetailsRow | undefined;
@@ -96,6 +101,7 @@ export class ConsultationRepositorySql implements ConsultationRepository {
       title: row.title,
       description: row.description,
       location: row.location,
+      venue_name: row.venue_name,
       payment: row.payment,
       starts_at: row.starts_at,
       ends_at: row.ends_at,
@@ -127,19 +133,22 @@ export class ConsultationRepositorySql implements ConsultationRepository {
   listArtistApplications(artistUsername: string): ArtistApplicationData[] {
     const rows = this.db
       .prepare(`
-        SELECT a.id, l.title, l.payment, l.starts_at, a.state, a.counter_offer
+        SELECT a.id, a.listing_id, l.title, l.location, l.starts_at, l.ends_at, venue.name AS venue_name, a.state
         FROM application a
         JOIN listing l ON l.id = a.listing_id
+        JOIN user venue ON venue.username = l.venue_username
         WHERE a.artist_username = ?
         ORDER BY a.id DESC`)
       .all(artistUsername) as ArtistApplicationRow[];
     return rows.map((row) => ({
       id: row.id,
+      listingId: row.listing_id,
       title: row.title,
-      payment: row.payment,
+      location: row.location,
       startsAt: new Date(row.starts_at),
+      endsAt: new Date(row.ends_at),
+      venueName: row.venue_name,
       state: row.state as ApplicationState,
-      counterOffer: row.counter_offer,
     }));
   }
 
@@ -190,6 +199,7 @@ export class ConsultationRepositorySql implements ConsultationRepository {
       title: row.title,
       description: row.description,
       location: row.location,
+      venueName: row.venue_name,
       payment: row.payment,
       startsAt,
       endsAt: new Date(row.ends_at),

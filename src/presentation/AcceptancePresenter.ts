@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { ApplicationDetailsData } from '../domain/dtos/ApplicationDetailsData';
 import { ApplicationService } from '../domain/services/ApplicationService';
 import { ConsultationService } from '../domain/services/ConsultationService';
+import { slugify } from './slugify';
 
 /** Presenter for the Venue's analysis and acceptance of a candidature (UC11). */
 export class AcceptancePresenter {
@@ -17,7 +18,7 @@ export class AcceptancePresenter {
     const venueUsername = request.session.username!;
     const accepted = this.applicationService.accept(venueUsername, details.application.id);
     const result = accepted ? 'success' : 'error';
-    response.redirect(`/listings/${details.listing.id}/applications?acceptance=${result}`);
+    response.redirect(`/venues/${slugify(details.listing.venueName)}/listings/${details.listing.id}/applications?acceptance=${result}`);
   }
 
   private findDetails(request: Request, response: Response): ApplicationDetailsData | null {

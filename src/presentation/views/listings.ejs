@@ -5,7 +5,7 @@
 <body class="home-page">
   <div class="app-layout">
     <aside class="sidebar">
-      <a class="sidebar-brand" href="/"><img src="/assets/logo/guitar.svg" alt="" class="sidebar-logo"><span>WeNeedGigs</span></a>
+      <div class="sidebar-brand" aria-label="WeNeedGigs"><img src="/assets/logo/guitar.svg" alt="" class="sidebar-logo"><span>WeNeedGigs</span></div>
       <nav class="sidebar-nav" aria-label="Navegação principal">
         <a href="/" class="nav-item"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Início</span></a>
         <a href="/listings" class="nav-item active"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg></span><span>Anúncios</span></a>
@@ -18,32 +18,25 @@
         <div class="topbar-user"><span class="topbar-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2z"/></svg></span><div class="topbar-user-details"><strong><%= username %></strong><span><%= accountType === 'ARTIST' ? 'Artista' : 'Espaço' %></span></div></div>
       </div></header>
       <div class="home-content">
-        <section class="welcome-section"><div><p class="section-eyebrow">PESQUISA</p><h1>Anúncios disponíveis</h1><p>Consulte as oportunidades publicadas por espaços.</p></div></section>
+        <section class="welcome-section"><div><h1>Feed de anúncios</h1><p>Consulte as oportunidades publicadas por espaços.</p></div></section>
         <% if (listings.length === 0) { %>
           <div class="empty-state"><h3>Não existem anúncios disponíveis</h3><p>Volte mais tarde para consultar novas oportunidades.</p></div>
         <% } else { %>
           <div class="listing-grid">
             <% listings.forEach((listing) => { %>
-              <article class="listing-card">
-                <div class="listing-card-top"><span class="listing-tag">Anúncio aberto</span><span class="listing-payment"><%= listing.payment %> €</span></div>
-                <h3><%= listing.title %></h3>
+              <article class="listing-card listing-feed-card">
+                <div class="listing-title-payment-row"><h3><%= listing.title %></h3><span class="listing-payment"><%= listing.payment %> €</span></div>
                 <p class="listing-description"><%= listing.description %></p>
                 <dl class="listing-details">
-                  <div><dt>Local</dt><dd><%= listing.location %></dd></div>
-                  <div><dt>Início</dt><dd><%= listing.startsAt.toLocaleString('pt-PT') %></dd></div>
-                  <div><dt>Fim</dt><dd><%= listing.endsAt.toLocaleString('pt-PT') %></dd></div>
-                  <div><dt>Prazo limite</dt><dd><%= listing.deadline.toLocaleString('pt-PT') %></dd></div>
+                  <div><dt>Localização</dt><dd><%= listing.location %></dd></div>
+                  <div><dt>Início</dt><dd><%= listing.startsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
+                  <div><dt>Fim</dt><dd><%= listing.endsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
+                  <div><dt>Prazo limite</dt><dd><%= listing.deadline.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
                   <div><dt>Géneros</dt><dd><%= listing.genres.join(', ') %></dd></div>
-                  <% if (listing.numberElements !== null) { %><div><dt>Número de elementos</dt><dd><%= listing.numberElements %></dd></div><% } %>
-                  <div><dt>Contraproposta</dt><dd><%= listing.allowsCounterOffer ? 'Permitida' : 'Não permitida' %></dd></div>
-                  <% if (listing.material !== null) { %><div><dt>Material</dt><dd><%= listing.material %></dd></div><% } %>
+                  <div><dt>Espaço</dt><dd><%= listing.venueName %></dd></div>
                 </dl>
                 <div class="listing-card-footer">
-                  <% if (accountType === 'ARTIST') { %>
-                    <a class="primary-button" href="/listings/<%= listing.id %>/application">Saber mais <span aria-hidden="true">→</span></a>
-                  <% } else { %>
-                    <span class="listing-condition">Publicado por um espaço</span>
-                  <% } %>
+                  <a class="primary-button" href="/listings/<%= listing.venueSlug %>/<%= listing.listingSlug %>">Saber mais <span aria-hidden="true">→</span></a>
                 </div>
               </article>
             <% }) %>

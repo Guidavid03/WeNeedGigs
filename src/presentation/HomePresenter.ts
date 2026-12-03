@@ -2,6 +2,7 @@
 import { Request, Response } from 'express';
 import { ConsultationService } from '../domain/services/ConsultationService';
 import { ApplicationState } from '../domain/entities/ApplicationState';
+import { slugify } from './slugify';
 
 export class HomePresenter {
   constructor(private readonly consultationService: ConsultationService) {}
@@ -18,8 +19,18 @@ export class HomePresenter {
     const artistApplications = accountType === 'ARTIST'
       ? this.consultationService.listArtistApplications(username)
       : [];
+    const applicationPriority: Record<ApplicationState, number> = {
+      [ApplicationState.ACCEPTED]: 0,
+      [ApplicationState.PENDING]: 1,
+      [ApplicationState.SUSPENDED]: 2,
+      [ApplicationState.CLOSED]: 3,
+    };
+    artistApplications.sort((left, right) => applicationPriority[left.state] - applicationPriority[right.state]);
     const venueListings = accountType === 'VENUE'
-      ? this.consultationService.listVenueListings(username)
+      ? this.consultationService.listVenueListings(username).map((listing) => ({
+        ...listing,
+        venueSlug: slugify(listing.venueName),
+      }))
       : [];
 
     response.render('home', {

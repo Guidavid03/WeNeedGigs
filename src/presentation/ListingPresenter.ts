@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { ConsultationService } from '../domain/services/ConsultationService';
+import { slugify } from './slugify';
 
 /** Read-side presenter for the shared listing search and Venue application list. */
 export class ListingPresenter {
@@ -15,7 +16,11 @@ export class ListingPresenter {
     response.render('listings', {
       username,
       accountType,
-      listings: this.consultationService.listOpenListings(),
+      listings: this.consultationService.listOpenListings().map((listing) => ({
+        ...listing,
+        venueSlug: slugify(listing.venueName),
+        listingSlug: slugify(listing.title),
+      })),
     });
   }
 
@@ -26,7 +31,7 @@ export class ListingPresenter {
       ? this.consultationService.getVenueListingData(listingId, venueUsername)
       : null;
 
-    if (listing === null) {
+    if (listing === null || slugify(listing.venueName) !== String(request.params.venueSlug ?? '')) {
       response.status(404).send('Anúncio não encontrado.');
       return;
     }

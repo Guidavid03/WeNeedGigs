@@ -28,6 +28,7 @@ import { HomePresenter } from '../presentation/HomePresenter';
 import { LoginPresenter } from '../presentation/LoginPresenter';
 import { ListingPresenter } from '../presentation/ListingPresenter';
 import { requireAccountType } from '../presentation/requireAccountType';
+import { requireAuthenticated } from '../presentation/requireAuthenticated';
 
 export class AppConfiguration {
   // Assigned by the create* methods, which must be called in order.
@@ -104,9 +105,10 @@ export class AppConfiguration {
 
     const artistOnly = requireAccountType('ARTIST');
     const venueOnly = requireAccountType('VENUE');
-    server.get('/listings/:id/applications', venueOnly, (req, res) => this.listingPresenter.showVenueApplications(req, res));
-    server.get('/listings/:id/application', artistOnly, (req, res) => this.applicationPresenter.start(req, res));
-    server.post('/listings/:id/application', artistOnly, (req, res) => this.applicationPresenter.confirm(req, res));
+    const authenticated = requireAuthenticated;
+    server.get('/venues/:venueSlug/listings/:id/applications', venueOnly, (req, res) => this.listingPresenter.showVenueApplications(req, res));
+    server.get('/listings/:venueSlug/:listingSlug', authenticated, (req, res) => this.applicationPresenter.start(req, res));
+    server.post('/listings/:venueSlug/:listingSlug', artistOnly, (req, res) => this.applicationPresenter.confirm(req, res));
     server.post('/applications/:id/acceptance', venueOnly, (req, res) => this.acceptancePresenter.confirm(req, res));
   }
 }

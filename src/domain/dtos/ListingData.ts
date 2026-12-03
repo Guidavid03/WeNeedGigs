@@ -4,6 +4,7 @@ export type ListingData = {
   readonly title: string;
   readonly description: string;
   readonly location: string;
+  readonly venueName: string;
   readonly payment: number;
   readonly startsAt: Date;
   readonly endsAt: Date;

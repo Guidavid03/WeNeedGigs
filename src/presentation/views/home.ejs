@@ -9,10 +9,10 @@
 
     <!-- Sidebar -->
     <aside class="sidebar">
-      <a class="sidebar-brand" href="/" aria-label="WeNeedGigs - In&iacute;cio">
+      <div class="sidebar-brand" aria-label="WeNeedGigs">
         <img src="/assets/logo/guitar.svg" alt="" class="sidebar-logo">
         <span>WeNeedGigs</span>
-      </a>
+      </div>
 
       <nav class="sidebar-nav" aria-label="Navega&ccedil;&atilde;o principal">
         <a href="/" class="nav-item active">
@@ -70,7 +70,6 @@
 
         <section class="welcome-section">
           <div>
-            <p class="section-eyebrow">&Aacute;REA PESSOAL</p>
             <h1>Bem-vindo, <%= username %>!</h1>
             <% if (accountType === 'ARTIST') { %>
               <p>Consulte as candidaturas e acompanhe o estado das suas oportunidades.</p>
@@ -83,18 +82,35 @@
         <% if (accountType === 'ARTIST') { %>
           <section class="application-stats" aria-label="Resumo das candidaturas">
             <article class="application-stat"><span class="application-stat-value"><%= activeApplicationCount %></span><span class="application-stat-label">Candidaturas ativas</span></article>
-            <article class="application-stat"><span class="application-stat-value"><%= acceptedApplicationCount %></span><span class="application-stat-label">Candidaturas aceites</span></article>
+            <article class="application-stat"><span class="application-stat-value"><%= acceptedApplicationCount %></span><span class="application-stat-label">Acordos ativos</span></article>
           </section>
           <section class="dashboard-section" id="candidaturas">
-            <div class="section-heading"><div><h2>As minhas candidaturas</h2><p>Acompanhe o estado das oportunidades a que se candidatou.</p></div><span class="section-count"><%= artistApplications.length %></span></div>
+            <div class="section-heading"><div><h2>As minhas candidaturas</h2></div><span class="section-count"><%= artistApplications.length %></span></div>
             <% if (artistApplications.length === 0) { %>
               <div class="empty-state"><h3>Ainda n&atilde;o se candidatou a nenhum an&uacute;ncio</h3><p>As candidaturas que apresentar e os respetivos estados aparecer&atilde;o aqui.</p></div>
             <% } else { %>
-              <div class="application-list">
-                <% artistApplications.forEach((application) => { %>
-                  <article class="application-card"><div class="application-info"><h3><%= application.title %></h3><p>Data: <%= application.startsAt.toLocaleDateString('pt-PT') %> &middot; Valor: <%= application.counterOffer ?? application.payment %> &euro;<% if (application.counterOffer !== null) { %> (contraproposta)<% } %></p></div><span class="application-state state-<%= application.state.toLowerCase() %>"><%= application.state === 'PENDING' ? 'Pendente' : application.state === 'SUSPENDED' ? 'Suspensa' : application.state === 'ACCEPTED' ? 'Aceite' : 'Encerrada' %></span></article>
-                <% }) %>
-              </div>
+              <% const ongoingApplications = artistApplications.filter((application) => application.state === 'PENDING' || application.state === 'ACCEPTED'); %>
+              <% const inactiveApplications = artistApplications.filter((application) => application.state === 'SUSPENDED' || application.state === 'CLOSED'); %>
+              <section class="application-group">
+                <div class="section-heading"><div><h3>Candidaturas em curso</h3></div><span class="section-count"><%= ongoingApplications.length %></span></div>
+                <% if (ongoingApplications.length === 0) { %><p class="application-group-empty">Sem candidaturas pendentes ou aceites.</p><% } else { %>
+                  <div class="application-list">
+                    <% ongoingApplications.forEach((application) => { %>
+                      <article class="application-card"><div class="application-info"><h3><%= application.title %></h3><p>Localização: <%= application.location %> &middot; Espaço: <%= application.venueName %></p><p>Início: <%= application.startsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %> &middot; Fim: <%= application.endsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></p></div><span class="application-state state-<%= application.state.toLowerCase() %>"><%= application.state === 'PENDING' ? 'Pendente' : 'Aceite' %></span></article>
+                    <% }) %>
+                  </div>
+                <% } %>
+              </section>
+              <section class="application-group">
+                <div class="section-heading"><div><h3>Candidaturas suspensas ou encerradas</h3></div><span class="section-count"><%= inactiveApplications.length %></span></div>
+                <% if (inactiveApplications.length === 0) { %><p class="application-group-empty">Sem candidaturas suspensas ou encerradas.</p><% } else { %>
+                  <div class="application-list">
+                    <% inactiveApplications.forEach((application) => { %>
+                      <article class="application-card"><div class="application-info"><h3><%= application.title %></h3><p>Localização: <%= application.location %> &middot; Espaço: <%= application.venueName %></p><p>Início: <%= application.startsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %> &middot; Fim: <%= application.endsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></p></div><span class="application-state state-<%= application.state.toLowerCase() %>"><%= application.state === 'SUSPENDED' ? 'Suspensa' : 'Encerrada' %></span></article>
+                    <% }) %>
+                  </div>
+                <% } %>
+              </section>
             <% } %>
           </section>
         <% } else { %>
@@ -103,7 +119,7 @@
             <article class="application-stat"><span class="application-stat-value"><%= activeAgreementCount %></span><span class="application-stat-label">Acordos ativos</span></article>
           </section>
           <section class="dashboard-section" id="anuncios">
-            <div class="section-heading"><div><h2>Os meus anúncios</h2><p>Consulte as candidaturas recebidas em cada oportunidade.</p></div><span class="section-count"><%= venueListings.length %></span></div>
+            <div class="section-heading"><div><h2>Os meus anúncios</h2></div><span class="section-count"><%= venueListings.length %></span></div>
             <% if (venueListings.length === 0) { %>
               <div class="empty-state"><h3>Ainda não publicou anúncios</h3><p>Os seus anúncios e as candidaturas recebidas aparecerão aqui.</p></div>
             <% } else { %>
@@ -111,16 +127,16 @@
                 <% venueListings.forEach((listing) => { %>
                   <article class="listing-card venue-listing-card">
                     <div class="listing-card-top">
-                      <span class="listing-tag"><%= listing.state === 'OPEN' ? (listing.acceptingApplications ? 'Aberto' : 'Prazo de candidatura terminado') : listing.state === 'AGREED' ? 'Acordado' : 'Encerrado' %></span>
+                      <span class="listing-tag <%= listing.state === 'OPEN' ? (listing.acceptingApplications ? 'listing-tag-open' : 'listing-tag-expired') : listing.state === 'AGREED' ? 'listing-tag-agreed' : 'listing-tag-closed' %>"><%= listing.state === 'OPEN' ? (listing.acceptingApplications ? 'Aberto' : 'Prazo de candidatura terminado') : listing.state === 'AGREED' ? 'Acordado' : 'Encerrado' %></span>
                       <span class="listing-payment"><%= listing.payment %> &euro;</span>
                     </div>
                     <h3><%= listing.title %></h3>
                     <p class="listing-description"><%= listing.description %></p>
                     <dl class="listing-details">
-                      <div><dt>Local</dt><dd><%= listing.location %></dd></div>
-                      <div><dt>Início</dt><dd><%= listing.startsAt.toLocaleString('pt-PT') %></dd></div>
-                      <div><dt>Fim</dt><dd><%= listing.endsAt.toLocaleString('pt-PT') %></dd></div>
-                      <div><dt>Prazo limite</dt><dd><%= listing.deadline.toLocaleString('pt-PT') %></dd></div>
+                      <div><dt>Localização</dt><dd><%= listing.location %></dd></div>
+                      <div><dt>Início</dt><dd><%= listing.startsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
+                      <div><dt>Fim</dt><dd><%= listing.endsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
+                      <div><dt>Prazo limite</dt><dd><%= listing.deadline.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
                       <div><dt>Géneros</dt><dd><%= listing.genres.join(', ') %></dd></div>
                       <% if (listing.numberElements !== null) { %><div><dt>Número de elementos</dt><dd><%= listing.numberElements %></dd></div><% } %>
                       <div><dt>Contraproposta</dt><dd><%= listing.allowsCounterOffer ? 'Permitida' : 'Não permitida' %></dd></div>
@@ -128,7 +144,7 @@
                     </dl>
                     <div class="listing-card-footer">
                       <span class="listing-condition"><%= listing.applicationCount %> candidaturas</span>
-                      <a class="primary-button" href="/listings/<%= listing.id %>/applications">Ver candidaturas <span aria-hidden="true">&rarr;</span></a>
+                      <a class="primary-button" href="/venues/<%= listing.venueSlug %>/listings/<%= listing.id %>/applications">Ver candidaturas <span aria-hidden="true">&rarr;</span></a>
                     </div>
                   </article>
                 <% }) %>

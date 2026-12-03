@@ -1,5 +1,9 @@
 /* Global styles */
 
+html {
+  overscroll-behavior-y: none;
+}
+
 :root {
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   color: #172b45;
