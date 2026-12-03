@@ -1,4 +1,4 @@
-<%# Venue view for one announcement and its received applications (Iteration 3, UC10/UC11). %>
+<%# VistaAceitacao (listingApplications.ejs). Iteration 3, UC10/UC11: shows a listing and its received applications. %>
 <!DOCTYPE html>
 <html lang="pt">
 <%- include('_head', { title: 'Candidaturas recebidas', stylesheet: 'home.css' }) %>
@@ -10,7 +10,7 @@
         <a href="/" class="nav-item"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Início</span></a>
         <a href="/listings" class="nav-item"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg></span><span>Anúncios</span></a>
       </nav>
-      <div class="sidebar-bottom"><form method="post" action="/logout"><button type="submit" class="nav-item logout-button"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"/></svg></span><span>Sair</span></button></form></div>
+      <div class="sidebar-bottom"><form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="nav-item logout-button"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"/></svg></span><span>Sair</span></button></form></div>
     </aside>
     <main class="home-main">
       <header class="topbar"><div class="topbar-actions">
@@ -45,10 +45,10 @@
               <% applications.forEach((application) => { %>
                 <article class="application-card">
                   <div class="artist-avatar"><%= application.artistName.charAt(0).toUpperCase() %></div>
-                  <div class="application-info"><h3><%= application.artistName %></h3><p><% if (application.counterOffer === null) { %><%= listing.payment %> €<% } else { %><%= application.counterOffer %> € (<del><%= listing.payment %> €</del>)<% } %></p></div>
+                  <div class="application-info"><h3><%= application.artistName %></h3><p><%= listing.payment %> €</p></div>
                   <span class="application-state state-<%= application.state.toLowerCase() %>"><%= application.state === 'PENDING' ? 'Pendente' : application.state === 'SUSPENDED' ? 'Suspensa' : application.state === 'ACCEPTED' ? 'Aceite' : 'Encerrada' %></span>
                   <% if (application.state === 'PENDING' && listing.acceptingApplications) { %>
-                    <form method="post" action="/applications/<%= application.id %>/acceptance"><button class="primary-button" type="submit">Aceitar candidatura</button></form>
+                    <form method="post" action="/applications/<%= application.id %>/acceptance"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="primary-button" type="submit">Aceitar candidatura</button></form>
                   <% } %>
                 </article>
               <% }) %>

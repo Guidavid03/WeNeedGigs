@@ -1,4 +1,4 @@
-// SQL agreement repository (RepositorioAcordoSQL). Iteration 3, 6.3 and Figure 22: implements AgreementRepository.
+// RepositorioAcordoSQL (AgreementRepositorySql). Iteration 3, 6.3 and Figure 22: implements RepositorioAcordo.
 import Database from 'better-sqlite3';
 import { Agreement } from '../domain/entities/Agreement';
 import { AgreementRepository } from './AgreementRepository';

@@ -1,3 +1,4 @@
+// Acesso a dados (database reset script; development support): rebuilds the local database and reports its demonstration data.
 import { openDatabase } from '../src/dataaccess/openDatabase';
 import { resetDatabase } from '../src/app/seedDatabase';
 import { DEADLINE_DAYS } from '../src/domain/entities/Listing';
@@ -32,13 +33,13 @@ function printResetReport(db: ReturnType<typeof openDatabase>, file: string): vo
       venue_name: string; venue_username: string;
     }>;
   const applications = db.prepare(`
-    SELECT a.id, a.state, a.counter_offer, u.name AS artist_name, a.artist_username,
+    SELECT a.id, a.state, u.name AS artist_name, a.artist_username,
            l.title AS listing_title, l.id AS listing_id
     FROM application a
     JOIN user u ON u.username = a.artist_username
     JOIN listing l ON l.id = a.listing_id
     ORDER BY a.id`).all() as Array<{
-      id: number; state: string; counter_offer: number | null; artist_name: string;
+      id: number; state: string; artist_name: string;
       artist_username: string; listing_title: string; listing_id: number;
     }>;
   const agreements = db.prepare(`
@@ -68,15 +69,13 @@ function printResetReport(db: ReturnType<typeof openDatabase>, file: string): vo
     console.log(`- #${listing.id} ${listing.title} | estado: ${listing.state} | descrição: ${listing.description} | localização: ${listing.location} | início: ${startsAt.toLocaleString('pt-PT')} | fim: ${new Date(listing.ends_at).toLocaleString('pt-PT')} | prazo limite: ${deadline.toLocaleString('pt-PT')} | pagamento: ${listing.payment} EUR | contraproposta: ${counterOffers} | géneros: ${listing.genres} | número de elementos: ${numberElements} | material: ${material} | espaço: ${listing.venue_name} (${listing.venue_username})`);
   }
 
-  console.log(`\nCandidaturas (${applications.length}; estado, artista, anúncio, contraproposta)`);
+  console.log(`\nCandidaturas (${applications.length}; estado, artista, anúncio)`);
   for (const application of applications) {
-    const counterOffer = application.counter_offer === null ? 'nenhuma' : `${application.counter_offer} EUR`;
-    console.log(`- #${application.id} ${application.state} | ${application.artist_name} (${application.artist_username}) | #${application.listing_id} ${application.listing_title} | contraproposta ${counterOffer}`);
+    console.log(`- #${application.id} ${application.state} | ${application.artist_name} (${application.artist_username}) | #${application.listing_id} ${application.listing_title}`);
   }
 
   console.log(`\nAcordos (${agreements.length}; estado, artista, anúncio, criação)`);
   for (const agreement of agreements) {
     console.log(`- #${agreement.id} ${agreement.state} | application #${agreement.application_id} | ${agreement.artist_username} | ${agreement.listing_title} | ${new Date(agreement.created_at).toLocaleString('pt-PT')}`);
   }
-  console.log('\nNotificações: nenhuma incluída nesta carga de demonstração.');
 }

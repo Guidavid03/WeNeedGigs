@@ -1,4 +1,4 @@
-// Application presenter (ApresentadorCandidatura). Iteration 3, 4.1 and 6.2: handles UC09 (Apresentar candidatura) on the web.
+// ApresentadorCandidatura (ApplicationPresenter). Iteration 3, 4.1 and 6.2: handles UC09 on the web.
 import { Request, Response } from 'express';
 import { ListingData } from '../domain/dtos/ListingData';
 import { ApplicationService } from '../domain/services/ApplicationService';
@@ -12,7 +12,7 @@ export class ApplicationPresenter {
     private readonly consultationService: ConsultationService,
   ) {}
 
-  /** Start (iniciar). GET /listings/:venueSlug/:listingSlug: renders the application form. */
+  /** Iniciar (start). GET /listings/:venueSlug/:listingSlug renders the application form. */
   start(request: Request, response: Response): void {
     if (request.session.username === undefined || request.session.accountType === undefined) {
       response.redirect('/login');
@@ -27,7 +27,7 @@ export class ApplicationPresenter {
   }
 
   /**
-   * Confirm (confirmar). POST /listings/:venueSlug/:listingSlug: validates the body, builds ApplicationData
+   * Confirmar (confirm). POST /listings/:venueSlug/:listingSlug validates the body, builds ApplicationData,
    * and calls the service. Success: Post/Redirect/Get; error: the form again with the message.
    */
   confirm(request: Request, response: Response): void {
@@ -37,17 +37,9 @@ export class ApplicationPresenter {
       return;
     }
 
-    const counterOffer = ApplicationPresenter.parseCounterOffer(request.body?.counterOffer);
-    if (counterOffer === 'invalid') {
-      response
-        .status(400)
-        .render('application', this.viewData(request, listing, 'O valor da contraproposta é inválido.'));
-      return;
-    }
-
-    // requireAccountType guarantees an authenticated session at this point.
+    // The route middleware guarantees an authenticated session here.
     const username = request.session.username!;
-    const succeeded = this.applicationService.register(username, { listingId: listing.id, counterOffer });
+    const succeeded = this.applicationService.register(username, { listingId: listing.id });
     if (succeeded) {
       request.session.flash = 'Candidatura apresentada com sucesso.';
       response.redirect('/');
@@ -103,10 +95,4 @@ export class ApplicationPresenter {
     return Array.isArray(value) ? value[0] ?? '' : value ?? '';
   }
 
-  /** Empty means no counter offer; otherwise it must be a positive number. */
-  private static parseCounterOffer(raw: unknown): number | null | 'invalid' {
-    if (raw === undefined || String(raw).trim() === '') return null;
-    const value = Number(raw);
-    return Number.isFinite(value) && value > 0 ? value : 'invalid';
-  }
 }

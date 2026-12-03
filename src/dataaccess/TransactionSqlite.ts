@@ -1,4 +1,4 @@
-// SQLite transaction (TransacaoSQLite). Iteration 3, 6.3: implements Transaction with the better-sqlite3 transactions.
+// TransacaoSQLite (TransactionSqlite). Iteration 3, 6.3: implements Transacao with better-sqlite3.
 import Database from 'better-sqlite3';
 import { Transaction } from './Transaction';
 

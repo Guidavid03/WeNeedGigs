@@ -1,0 +1,30 @@
+# WeNeedGigs
+
+WeNeedGigs is a teaching application for connecting artists with venues. This implementation focuses on artists submitting applications to listings and venues reviewing and accepting those applications.
+
+## Architecture
+
+The source follows the project's layered architecture:
+
+- `src/domain`: entities, domain services, and data transfer objects.
+- `src/dataaccess`: repository interfaces and SQLite implementations, schema, and transaction handling.
+- `src/presentation`: Express presenters, request middleware, EJS views, and static assets.
+- `src/app`: application composition, startup, and demonstration data.
+- `test`: use-case and SQLite integration tests.
+
+Presenters coordinate HTTP requests with domain services. Services implement use-case rules and depend on repository abstractions. SQLite repositories provide persistence.
+
+## Requirements and commands
+
+Use Node.js and npm. Install packages and run the test suite:
+
+```sh
+npm install
+npm test
+```
+
+Start the development server with `npm run dev`. Build with `npm run build`, then run the compiled application with `npm start`.
+
+`npm run db:reset` replaces the local database with the demonstration dataset. It deletes existing records in that database before inserting the examples. The demo accounts use usernames `artist1` through `artist8` and `venue1` through `venue5`; their shared password is `password`.
+
+Set `SESSION_SECRET` to a long, random value when running in production. Set `DATABASE_FILE` to select a database file and `PORT` to configure the HTTP port.

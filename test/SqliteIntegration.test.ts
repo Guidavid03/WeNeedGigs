@@ -1,11 +1,10 @@
-// Integration tests of the SQL data access. Iteration 3, 6.3 and 6.5: database constraints and transaction rollback (RNF08).
+// Acesso a dados (SQLite integration tests). Iteration 3, 6.3 and 6.5: checks persistence constraints and transaction rollback (RNF08).
 import Database from 'better-sqlite3';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AgreementRepositorySql } from '../src/dataaccess/AgreementRepositorySql';
+import { AgreementRepository } from '../src/dataaccess/AgreementRepository';
 import { ApplicationRepositorySql } from '../src/dataaccess/ApplicationRepositorySql';
 import { ListingRepositorySql } from '../src/dataaccess/ListingRepositorySql';
-import { NotificationRepository } from '../src/dataaccess/NotificationRepository';
-import { NotificationRepositorySql } from '../src/dataaccess/NotificationRepositorySql';
 import { TransactionSqlite } from '../src/dataaccess/TransactionSqlite';
 import { openDatabase } from '../src/dataaccess/openDatabase';
 import { Agreement } from '../src/domain/entities/Agreement';
@@ -13,15 +12,8 @@ import { Application } from '../src/domain/entities/Application';
 import { ApplicationState } from '../src/domain/entities/ApplicationState';
 import { ListingState } from '../src/domain/entities/ListingState';
 import { ApplicationService } from '../src/domain/services/ApplicationService';
-import { NotificationService } from '../src/domain/services/NotificationService';
 import { FixedClock } from './simulators/FixedClock';
 import { NOW, VENUE } from './simulators/Scenario';
-
-class FailingNotificationRepository implements NotificationRepository {
-  insert(): number {
-    throw new Error('storage failure');
-  }
-}
 
 describe('SQLite data access', () => {
   let db: Database.Database;
@@ -33,12 +25,11 @@ describe('SQLite data access', () => {
   const count = (table: string): number =>
     (db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
 
-  const buildService = (notifications: NotificationRepository): ApplicationService =>
+  const buildService = (agreementRepository: AgreementRepository = agreements): ApplicationService =>
     new ApplicationService(
       listings,
       applications,
-      agreements,
-      new NotificationService(notifications, clock),
+      agreementRepository,
       clock,
       new TransactionSqlite(db),
     );
@@ -64,7 +55,7 @@ describe('SQLite data access', () => {
   });
 
   const newApplication = (artist: string): Application =>
-    new Application(ApplicationState.PENDING, listings.get(1)!, artist, null);
+    new Application(ApplicationState.PENDING, listings.get(1)!, artist);
 
   it('reads a listing and persists its state change', () => {
     const listing = listings.get(1)!;
@@ -123,17 +114,16 @@ describe('SQLite data access', () => {
     expect(applications.getOtherPending(a)).toHaveLength(0);
   });
 
-  it('UC09 on SQLite: registers an application and notifies the venue', () => {
-    const service = buildService(new NotificationRepositorySql(db));
+  it('UC09 on SQLite: registers an application', () => {
+    const service = buildService();
 
-    expect(service.register('artistA', { listingId: 1, counterOffer: null })).toBe(true);
-    expect(service.register('artistA', { listingId: 1, counterOffer: null })).toBe(false);
+    expect(service.register('artistA', { listingId: 1 })).toBe(true);
+    expect(service.register('artistA', { listingId: 1 })).toBe(false);
     expect(count('application')).toBe(1);
-    expect(count('notification')).toBe(1);
   });
 
   it('UC11 on SQLite: accepts, creates the agreement and suspends the others', () => {
-    const service = buildService(new NotificationRepositorySql(db));
+    const service = buildService();
     const idA = applications.insert(newApplication('artistA'));
     const idB = applications.insert(newApplication('artistB'));
 
@@ -143,11 +133,13 @@ describe('SQLite data access', () => {
     expect(applications.get(idB)!.getState()).toBe(ApplicationState.SUSPENDED);
     expect(listings.get(1)!.getState()).toBe(ListingState.AGREED);
     expect(count('agreement')).toBe(1);
-    expect(count('notification')).toBe(2);
   });
 
-  it('UC11 on SQLite: rolls everything back when a step fails (RNF08)', () => {
-    const service = buildService(new FailingNotificationRepository());
+  it('UC11 on SQLite: rolls everything back when agreement persistence fails (RNF08)', () => {
+    const failingAgreementRepository: AgreementRepository = {
+      insert(): number { throw new Error('storage failure'); },
+    };
+    const service = buildService(failingAgreementRepository);
     const idA = applications.insert(newApplication('artistA'));
     const idB = applications.insert(newApplication('artistB'));
 

@@ -1,4 +1,4 @@
-// WeNeedGigs application (AplicacaoWeNeedGigs). Iteration 3, 6.4: entry point (main) that starts the web server.
+// AplicacaoWeNeedGigs (WeNeedGigsApplication). Iteration 3, 6.4: main entry point that starts the web server.
 import path from 'path';
 import express from 'express';
 import { openDatabase } from '../dataaccess/openDatabase';

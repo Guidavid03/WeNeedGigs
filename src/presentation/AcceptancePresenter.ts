@@ -1,10 +1,10 @@
+// ApresentadorAceitacao (AcceptancePresenter). Iteration 3, UC11: handles the Venue's application review and acceptance.
 import { Request, Response } from 'express';
 import { ApplicationDetailsData } from '../domain/dtos/ApplicationDetailsData';
 import { ApplicationService } from '../domain/services/ApplicationService';
 import { ConsultationService } from '../domain/services/ConsultationService';
 import { slugify } from './slugify';
 
-/** Presenter for the Venue's analysis and acceptance of a candidature (UC11). */
 export class AcceptancePresenter {
   constructor(
     private readonly applicationService: ApplicationService,

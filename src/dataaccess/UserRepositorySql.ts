@@ -1,4 +1,4 @@
-// SQL user repository (no equivalent in Iteration 3; support for UC02, out of scope). Implements UserRepository on SQLite.
+// Acesso a dados (UserRepositorySql; support for UC02, outside the Iteration 3 implementation scope): reads account data from SQLite.
 import Database from 'better-sqlite3';
 import { AccountType } from '../domain/dtos/AuthenticatedUser';
 import { UserCredentials } from '../domain/dtos/UserCredentials';

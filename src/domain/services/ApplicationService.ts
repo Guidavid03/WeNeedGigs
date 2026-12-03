@@ -1,4 +1,4 @@
-// Application service (ServicoCandidatura). Iteration 3, 4.2 and 6.5: coordinates UC09 and UC11 in a transaction (RNF08).
+// ServicoCandidatura (ApplicationService). Iteration 3, 4.2 and 6.5: coordinates UC09 and UC11 in a transaction (RNF08).
 import { AgreementRepository } from '../../dataaccess/AgreementRepository';
 import { ApplicationRepository } from '../../dataaccess/ApplicationRepository';
 import { ListingRepository } from '../../dataaccess/ListingRepository';
@@ -7,22 +7,19 @@ import { ApplicationData } from '../dtos/ApplicationData';
 import { Agreement } from '../entities/Agreement';
 import { Application } from '../entities/Application';
 import { ApplicationState } from '../entities/ApplicationState';
-import { NotificationType } from '../entities/NotificationType';
 import { Clock } from './Clock';
-import { NotificationService } from './NotificationService';
 
 export class ApplicationService {
   constructor(
     private readonly listingRepository: ListingRepository,
     private readonly applicationRepository: ApplicationRepository,
     private readonly agreementRepository: AgreementRepository,
-    private readonly notificationService: NotificationService,
     private readonly clock: Clock,
     private readonly transaction: Transaction,
   ) {}
 
   /**
-   * UC09 - Apply for listing (registar, Figure 6). Returns true (success) or false (error).
+   * UC09 - Apresentar candidatura (registar, Figure 6). Returns true on success and false on error.
    * All checks precede any change, so a failed check leaves the system as it was.
    */
   register(username: string, data: ApplicationData): boolean {
@@ -30,28 +27,22 @@ export class ApplicationService {
       const now = this.clock.now();
       const listing = this.listingRepository.get(data.listingId);
       if (listing === null) return false;
-      if (!listing.acceptsApplication(data.counterOffer, now)) return false;
+      if (!listing.isOpen(now)) return false;
       if (this.applicationRepository.hasActive(username, data.listingId)) return false;
 
       const application = new Application(
         ApplicationState.PENDING,
         listing,
         username,
-        data.counterOffer,
       );
       this.applicationRepository.insert(application);
-      this.notificationService.notify(
-        NotificationType.APPLICATION_RECEIVED,
-        listing.getVenueUsername(),
-        listing,
-      );
       return true;
     });
   }
 
   /**
-   * UC11 - Accept application (aceitar, Figure 10). Returns true (success) or false (error).
-   * Order: check, change states, record changes, notify. The venue must own the listing (RNF02).
+   * UC11 - Aceitar candidatura (aceitar, Figure 10). Returns true on success and false on error.
+   * Order: check, change states, record changes. The Venue must own the listing (RNF02).
    */
   accept(venueUsername: string, applicationId: number): boolean {
     return this.inTransaction(() => {
@@ -63,31 +54,18 @@ export class ApplicationService {
       if (listing.getVenueUsername() !== venueUsername) return false;
       if (!application.canBeAccepted(now)) return false;
 
-      // Change states
+      // Apply domain state transitions.
       application.accept();
       const agreement = new Agreement(application, now);
       listing.agree();
       const otherPending = this.applicationRepository.getOtherPending(application);
       otherPending.forEach((pending) => pending.suspend());
 
-      // Record the changes
+      // Persist the agreement and state changes.
       this.agreementRepository.insert(agreement);
       this.listingRepository.update(listing);
       this.applicationRepository.update([application, ...otherPending]);
 
-      // Notify, only after the changes are recorded
-      this.notificationService.notify(
-        NotificationType.APPLICATION_ACCEPTED,
-        application.getArtistUsername(),
-        listing,
-      );
-      otherPending.forEach((pending) =>
-        this.notificationService.notify(
-          NotificationType.APPLICATIONS_SUSPENDED,
-          pending.getArtistUsername(),
-          listing,
-        ),
-      );
       return true;
     });
   }

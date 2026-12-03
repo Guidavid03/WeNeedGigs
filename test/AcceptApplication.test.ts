@@ -1,11 +1,10 @@
-// Tests for UC11 (TesteAceitarCandidatura). Iteration 3, 6.6: one test per scenario, at domain level.
+// TesteAceitarCandidatura (AcceptApplication.test.ts). Iteration 3, 6.6: one domain-level test per scenario.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AgreementState } from '../src/domain/entities/AgreementState';
 import { Application } from '../src/domain/entities/Application';
 import { ApplicationState } from '../src/domain/entities/ApplicationState';
 import { Listing } from '../src/domain/entities/Listing';
 import { ListingState } from '../src/domain/entities/ListingState';
-import { NotificationType } from '../src/domain/entities/NotificationType';
 import { Scenario, VENUE } from './simulators/Scenario';
 
 describe('UC11 - Accept application', () => {
@@ -19,10 +18,10 @@ describe('UC11 - Accept application', () => {
     s = new Scenario();
     listing = s.createListing();
     idA = s.applicationRepository.insert(
-      new Application(ApplicationState.PENDING, listing, 'artistA', null),
+      new Application(ApplicationState.PENDING, listing, 'artistA'),
     );
     idB = s.applicationRepository.insert(
-      new Application(ApplicationState.PENDING, listing, 'artistB', null),
+      new Application(ApplicationState.PENDING, listing, 'artistB'),
     );
   });
 
@@ -41,18 +40,6 @@ describe('UC11 - Accept application', () => {
     s.service.accept(VENUE, idA);
 
     expect(s.applicationRepository.get(idB)!.getState()).toBe(ApplicationState.SUSPENDED);
-  });
-
-  it('notifies the selected artist and the suspended artists', () => {
-    s.service.accept(VENUE, idA);
-
-    const summary = s.notificationRepository
-      .notifications()
-      .map((n) => [n.getType(), n.getRecipient()]);
-    expect(summary).toEqual([
-      [NotificationType.APPLICATION_ACCEPTED, 'artistA'],
-      [NotificationType.APPLICATIONS_SUSPENDED, 'artistB'],
-    ]);
   });
 
   it('fails when the deadline is reached and changes nothing', () => {

@@ -1,4 +1,4 @@
--- Relational model (ModeloRelacional - Iteration 3, 6.3): one table per entity; states stored by enum value name;
+-- ModeloRelacional (relational model). Iteration 3, 6.3: one table per entity; states stored by enum value name;
 -- users identified by username; dates in ISO 8601 text format.
 -- "user" stores only what is required to authenticate and identify the account type (supporting UC09 and UC11).
 
@@ -35,8 +35,7 @@ CREATE TABLE IF NOT EXISTS application (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   state           TEXT NOT NULL CHECK (state IN ('PENDING', 'SUSPENDED', 'ACCEPTED', 'CLOSED')),
   listing_id      INTEGER NOT NULL REFERENCES listing(id),
-  artist_username TEXT NOT NULL REFERENCES user(username),
-  counter_offer   REAL
+  artist_username TEXT NOT NULL REFERENCES user(username)
 );
 
 -- An Artist can only have one active (non-closed) application per listing (NFR08).
@@ -45,17 +44,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_active_application_per_artist
 
 CREATE TABLE IF NOT EXISTS agreement (
   id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-  application_id      INTEGER NOT NULL UNIQUE REFERENCES application(id), -- cada candidatura origina no máximo um acordo
+  application_id      INTEGER NOT NULL UNIQUE REFERENCES application(id), -- Each application can originate at most one agreement.
   created_at          TEXT NOT NULL,
   state               TEXT NOT NULL CHECK (state IN ('ACTIVE', 'CANCELLED')),
   cancellation_reason TEXT
-);
-
-CREATE TABLE IF NOT EXISTS notification (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  type       TEXT NOT NULL,
-  recipient  TEXT NOT NULL REFERENCES user(username),
-  message    TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  listing_id INTEGER NOT NULL REFERENCES listing(id)
 );

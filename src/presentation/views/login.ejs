@@ -1,4 +1,5 @@
 
+<%# Apresentação (login.ejs; support for UC02, outside the Iteration 3 implementation scope): renders the sign-in form. %>
 <!DOCTYPE html>
 <html lang="pt">
 <%- include('_head', { title: 'Entrar', stylesheet: 'login.css' }) %>
@@ -79,6 +80,7 @@
         <% } %>
 
         <form class="login-form" method="post" action="/login">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
           <div class="form-field">
             <label for="username">Nome de utilizador</label>

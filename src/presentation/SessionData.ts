@@ -1,4 +1,4 @@
-// Session data (DadosSessao). Iteration 3, 6.2: user identity comes from the authenticated session, not from the form.
+// Apresentação (SessionData; session extension not named in Iteration 3): user identity comes from the authenticated session, not the form.
 import 'express-session';
 
 declare module 'express-session' {
@@ -9,5 +9,7 @@ declare module 'express-session' {
     accountType?: 'VENUE' | 'ARTIST';
     /** Success message displayed once (Post/Redirect/Get, 6.2). */
     flash?: string;
+    /** Synchronizer token used to protect state-changing requests against CSRF. */
+    csrfToken?: string;
   }
 }

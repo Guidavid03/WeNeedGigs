@@ -1,4 +1,4 @@
-// Agreement (Acordo). Iteration 3, 2.1 and 4.3: agreed performance resulting from the acceptance of an application.
+// Acordo (Agreement). Iteration 3, 2.1 and 4.3: agreed performance resulting from the acceptance of an application.
 import { Application } from './Application';
 import { AgreementState } from './AgreementState';
 
@@ -7,8 +7,8 @@ export class Agreement {
   private readonly cancellationReason: string | null = null;
 
   /**
-  - Constructor (Acordo(candidatura), 4.3): creates the agreement in the ACTIVE state.
-  - createdAt (dataHora) comes from the Clock, so it is passed as a parameter (6.4).
+  - Acordo(candidatura) (constructor, 4.3): creates the agreement in the ACTIVE state.
+  - dataHora (createdAt) comes from the Clock, so it is passed as a parameter (6.4).
    */
   constructor(
     private readonly application: Application,

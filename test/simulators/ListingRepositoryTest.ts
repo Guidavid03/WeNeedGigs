@@ -1,4 +1,4 @@
-// Test listing repository (RepositorioAnuncioTeste). Iteration 3, 6.6: stores listings in memory.
+// RepositorioAnuncioTeste (ListingRepositoryTest). Iteration 3, 6.6: stores listings in memory.
 import { ListingRepository } from '../../src/dataaccess/ListingRepository';
 import { Listing } from '../../src/domain/entities/Listing';
 

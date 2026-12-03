@@ -1,13 +1,14 @@
-// Home presenter: prepares each account's dashboard using the consultation service.
+// Apresentação (HomePresenter; no direct equivalent in Iteration 3): prepares each account's dashboard from consultation data.
 import { Request, Response } from 'express';
 import { ConsultationService } from '../domain/services/ConsultationService';
 import { ApplicationState } from '../domain/entities/ApplicationState';
+import { ListingState } from '../domain/entities/ListingState';
 import { slugify } from './slugify';
 
 export class HomePresenter {
   constructor(private readonly consultationService: ConsultationService) {}
 
-  /** GET /: shows the user's home page; the success message is shown only once (Post/Redirect/Get, 6.2). */
+  /** GET /: show the user's home page and display a success message once (Post/Redirect/Get, 6.2). */
   show(request: Request, response: Response): void {
     const { username, accountType } = request.session;
     if (username === undefined || accountType === undefined) {
@@ -29,9 +30,26 @@ export class HomePresenter {
     const venueListings = accountType === 'VENUE'
       ? this.consultationService.listVenueListings(username).map((listing) => ({
         ...listing,
+        displayState: listing.state === ListingState.OPEN && !listing.acceptingApplications
+          ? ListingState.CLOSED
+          : listing.state,
         venueSlug: slugify(listing.venueName),
       }))
       : [];
+    const venueListingGroups = [
+      {
+        title: 'Os meus anúncios',
+        listings: venueListings
+          .filter((listing) => listing.displayState !== ListingState.CLOSED)
+          .sort((left, right) => left.startsAt.getTime() - right.startsAt.getTime()),
+      },
+      {
+        title: 'Anúncios encerrados',
+        listings: venueListings
+          .filter((listing) => listing.displayState === ListingState.CLOSED)
+          .sort((left, right) => right.startsAt.getTime() - left.startsAt.getTime()),
+      },
+    ];
 
     response.render('home', {
       username,
@@ -41,6 +59,7 @@ export class HomePresenter {
       activeApplicationCount: artistApplications.filter((a) => a.state === ApplicationState.PENDING).length,
       acceptedApplicationCount: artistApplications.filter((a) => a.state === ApplicationState.ACCEPTED).length,
       venueListings,
+      venueListingGroups,
       activeListingCount: venueListings.filter((listing) => listing.acceptingApplications).length,
       activeAgreementCount: accountType === 'VENUE'
         ? this.consultationService.countActiveAgreements(username)

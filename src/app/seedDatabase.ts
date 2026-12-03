@@ -1,3 +1,4 @@
+// No direct equivalent in Iteration 3: creates the demonstration accounts, listings, applications, and agreements used during development.
 import bcrypt from 'bcrypt';
 import Database from 'better-sqlite3';
 import { ApplicationState } from '../domain/entities/ApplicationState';
@@ -75,7 +76,6 @@ export function seedDatabase(db: Database.Database, now = new Date()): void {
 export function resetDatabase(db: Database.Database, now = new Date()): void {
   db.transaction(() => {
     db.exec(`
-      DELETE FROM notification;
       DELETE FROM agreement;
       DELETE FROM application;
       DELETE FROM listing_genre;
@@ -130,23 +130,19 @@ function insertDemoData(db: Database.Database, now: Date): void {
   });
 
   const insertApplication = db.prepare(
-    'INSERT INTO application (state, listing_id, artist_username, counter_offer) VALUES (?, ?, ?, ?)',
+    'INSERT INTO application (state, listing_id, artist_username) VALUES (?, ?, ?)',
   );
   const addApplication = (
     state: ApplicationState,
     listingId: number,
     artistUsername: string,
-    counterOffer: number | null = null,
-  ): number => Number(insertApplication.run(state, listingId, artistUsername, counterOffer).lastInsertRowid);
+  ): number => Number(insertApplication.run(state, listingId, artistUsername).lastInsertRowid);
 
   // Two pending applications on each of the 13 listings still accepting applications.
   for (let listingIndex = 0; listingIndex < 13; listingIndex += 1) {
     const firstArtist = (listingIndex * 2) % artists.length;
     const secondArtist = (firstArtist + 1) % artists.length;
-    addApplication(ApplicationState.PENDING, listingIds[listingIndex], artists[firstArtist].username,
-      listings[listingIndex].allowsCounterOffer && listingIndex % 3 === 0
-        ? listings[listingIndex].payment + 20
-        : null);
+    addApplication(ApplicationState.PENDING, listingIds[listingIndex], artists[firstArtist].username);
     addApplication(ApplicationState.PENDING, listingIds[listingIndex], artists[secondArtist].username);
   }
 

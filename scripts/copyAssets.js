@@ -1,4 +1,4 @@
-// Copies non-TypeScript assets next to the compiled application.
+// No direct equivalent in Iteration 3: copies non-TypeScript assets next to the compiled application.
 const fs = require('fs');
 
 fs.cpSync(

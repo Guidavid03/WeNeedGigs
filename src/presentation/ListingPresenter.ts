@@ -1,8 +1,8 @@
+/** Apresentação (ListingPresenter; no direct equivalent in Iteration 3): serves listing search and Venue application queries. */
 import { Request, Response } from 'express';
 import { ConsultationService } from '../domain/services/ConsultationService';
 import { slugify } from './slugify';
 
-/** Read-side presenter for the shared listing search and Venue application list. */
 export class ListingPresenter {
   constructor(private readonly consultationService: ConsultationService) {}
 

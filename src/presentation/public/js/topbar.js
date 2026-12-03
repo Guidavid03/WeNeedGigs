@@ -1,3 +1,4 @@
+// Apresentação (topbar behavior; interface support): hides the top bar while scrolling down and reveals it while scrolling up.
 (() => {
   const topbar = document.querySelector('.topbar');
   if (!topbar) return;

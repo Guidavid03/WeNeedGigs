@@ -1,4 +1,4 @@
-// Consultation service (no equivalent in Iteration 3). Gives the pages the DTOs that UC08 and UC10 would produce.
+// Serviços (ConsultationService; no direct equivalent in Iteration 3): prepares read data for the current pages.
 import { ConsultationRepository } from '../../dataaccess/ConsultationRepository';
 import { ListingData } from '../dtos/ListingData';
 import { ReceivedApplicationData } from '../dtos/ReceivedApplicationData';

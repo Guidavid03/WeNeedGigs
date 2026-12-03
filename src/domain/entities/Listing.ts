@@ -1,9 +1,9 @@
-// Listing (Anuncio). Iteration 3, 2.1 and 4.3: a gig published by a Venue; applies the rules that depend on its own state.
+// Anuncio (Listing). Iteration 3, 2.1 and 4.3: a gig published by a Venue; applies the rules that depend on its own state.
 import { ListingState } from './ListingState';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/** Days before the performance after which applications can no longer be made or accepted. */
+/** Deadline interval: applications cannot be submitted or accepted during the final seven days. */
 export const DEADLINE_DAYS = 7;
 
 export type ListingDetails = {
@@ -65,23 +65,17 @@ export class Listing {
   getNumberElements(): number | null { return this.details.numberElements; }
   getMaterial(): string | null { return this.details.material; }
 
-  /** Deadline (prazoLimite, derived attribute, 2.1): one week before startsAt. */
+  /** prazoLimite (deadline, derived attribute, 2.1): one week before startsAt. */
   deadline(): Date {
     return new Date(this.startsAt.getTime() - DEADLINE_DAYS * MS_PER_DAY);
   }
 
-  /** Is open (estaAberto, 4.3): state OPEN and deadline not yet reached. Realises the guard «before the deadline». */
+  /** estaAberto (isOpen, 4.3): state OPEN and deadline not yet reached. Realises the guard "before the deadline". */
   isOpen(now: Date): boolean {
     return this.state === ListingState.OPEN && now.getTime() < this.deadline().getTime();
   }
 
-  /** Accepts application (aceitaCandidatura, 4.3): is open and, if a counter offer exists, the listing allows it. */
-  acceptsApplication(counterOffer: number | null, now: Date): boolean {
-    if (!this.isOpen(now)) return false;
-    return counterOffer === null || this.allowsCounterOffer;
-  }
-
-  /** Agree (acordar, 4.3): transition OPEN -> AGREED. */
+  /** acordar (agree, 4.3): transition OPEN -> AGREED. */
   agree(): void {
     if (this.state !== ListingState.OPEN) {
       throw new Error(`Listing ${this.id} is not open`);

@@ -1,4 +1,4 @@
-// Login presenter (no equivalent in Iteration 3; support for UC02, out of scope). Authenticates and stores the identity in the session.
+// Apresentação (LoginPresenter; support for UC02, outside the Iteration 3 implementation scope): authenticates the user and stores identity in the session.
 import { Request, Response } from 'express';
 import { AuthenticationService } from '../domain/services/AuthenticationService';
 

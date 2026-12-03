@@ -1,4 +1,4 @@
-// SQL read queries (no equivalent in Iteration 3). Implements ConsultationRepository on SQLite, standing in for UC08 and UC10.
+// Acesso a dados (ConsultationRepositorySql; no direct equivalent in Iteration 3): implements page queries on SQLite.
 import Database from 'better-sqlite3';
 import { ListingData } from '../domain/dtos/ListingData';
 import { ReceivedApplicationData } from '../domain/dtos/ReceivedApplicationData';
@@ -7,6 +7,7 @@ import { ApplicationState } from '../domain/entities/ApplicationState';
 import { ListingState } from '../domain/entities/ListingState';
 import { VenueListingData } from '../domain/dtos/VenueListingData';
 import { ApplicationDetailsData } from '../domain/dtos/ApplicationDetailsData';
+import { DEADLINE_DAYS } from '../domain/entities/Listing';
 import { ConsultationRepository } from './ConsultationRepository';
 
 type ListingRow = {
@@ -23,12 +24,11 @@ type ListingRow = {
   number_elements: number | null;
   material: string | null;
 };
-type ReceivedRow = { id: number; artist_username: string; artist_name: string; counter_offer: number | null; state: string };
+type ReceivedRow = { id: number; artist_username: string; artist_name: string; state: string };
 type ApplicationDetailsRow = {
   application_id: number;
   artist_username: string;
   artist_name: string;
-  counter_offer: number | null;
   application_state: string;
   listing_id: number;
   title: string;
@@ -65,7 +65,7 @@ const LISTING_FIELDS = `
   COALESCE(GROUP_CONCAT(DISTINCT g.genre), '') AS genres`;
 const LISTING_FROM = `FROM listing l JOIN user venue ON venue.username = l.venue_username LEFT JOIN listing_genre g ON g.listing_id = l.id`;
 const RECEIVED_SELECT = `
-  SELECT a.id, a.artist_username, u.name AS artist_name, a.counter_offer, a.state
+  SELECT a.id, a.artist_username, u.name AS artist_name, a.state
   FROM application a
   JOIN user u ON u.username = a.artist_username
   JOIN listing l ON l.id = a.listing_id`;
@@ -83,7 +83,7 @@ export class ConsultationRepositorySql implements ConsultationRepository {
   getApplicationDetails(applicationId: number, venueUsername: string): ApplicationDetailsData | null {
     const row = this.db.prepare(`
       SELECT a.id AS application_id, a.artist_username, u.name AS artist_name,
-             a.counter_offer, a.state AS application_state,
+             a.state AS application_state,
              l.id AS listing_id, l.title, l.description, l.location, venue.name AS venue_name, l.payment,
              l.starts_at, l.ends_at, l.allows_counter_offer, l.number_elements, l.material,
              l.state AS listing_state, COALESCE(GROUP_CONCAT(DISTINCT g.genre), '') AS genres
@@ -115,7 +115,6 @@ export class ConsultationRepositorySql implements ConsultationRepository {
         id: row.application_id,
         artistUsername: row.artist_username,
         artistName: row.artist_name,
-        counterOffer: row.counter_offer,
         state: row.application_state as ApplicationState,
       },
       listing: listingData,
@@ -203,7 +202,7 @@ export class ConsultationRepositorySql implements ConsultationRepository {
       payment: row.payment,
       startsAt,
       endsAt: new Date(row.ends_at),
-      deadline: new Date(startsAt.getTime() - 7 * 24 * 60 * 60 * 1000),
+      deadline: new Date(startsAt.getTime() - DEADLINE_DAYS * 24 * 60 * 60 * 1000),
       allowsCounterOffer: row.allows_counter_offer === 1,
       genres: row.genres === '' ? [] : row.genres.split(','),
       numberElements: row.number_elements,
@@ -216,7 +215,6 @@ export class ConsultationRepositorySql implements ConsultationRepository {
       id: row.id,
       artistUsername: row.artist_username,
       artistName: row.artist_name,
-      counterOffer: row.counter_offer,
       state: row.state as ApplicationState,
     };
   }

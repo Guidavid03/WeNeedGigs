@@ -1,4 +1,4 @@
-// Read queries (no equivalent in Iteration 3). Minimum that stands in for UC08 and UC10, which supply the data to the pages.
+// Acesso a dados (ConsultationRepository; no direct equivalent in Iteration 3): supplies read data for the current pages (UC08/UC10 support).
 import { ListingData } from '../domain/dtos/ListingData';
 import { ReceivedApplicationData } from '../domain/dtos/ReceivedApplicationData';
 import { ArtistApplicationData } from '../domain/dtos/ArtistApplicationData';

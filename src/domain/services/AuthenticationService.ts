@@ -1,4 +1,4 @@
-// Authentication service (no equivalent in Iteration 3; support for UC02, out of scope). Checks credentials; passwords are bcrypt hashes (RNF01).
+// Serviços (AuthenticationService; support for UC02, outside the Iteration 3 implementation scope): checks credentials using bcrypt hashes (RNF01).
 import bcrypt from 'bcrypt';
 import { UserRepository } from '../../dataaccess/UserRepository';
 import { AuthenticatedUser } from '../dtos/AuthenticatedUser';

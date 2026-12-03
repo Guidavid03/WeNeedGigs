@@ -1,5 +1,5 @@
 
-<%# Home page: dashboard for Artist and Venue accounts. %>
+<%# Apresentacao (home.ejs; read-side extension): dashboard for Artist and Venue accounts. %>
 <!DOCTYPE html>
 <html lang="pt">
 <%- include('_head', { title: 'Início', stylesheet: 'home.css' }) %>
@@ -34,6 +34,7 @@
 
       <div class="sidebar-bottom">
         <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <button type="submit" class="nav-item logout-button">
             <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"/></svg></span>
             <span>Sair</span>
@@ -119,36 +120,45 @@
             <article class="application-stat"><span class="application-stat-value"><%= activeAgreementCount %></span><span class="application-stat-label">Acordos ativos</span></article>
           </section>
           <section class="dashboard-section" id="anuncios">
-            <div class="section-heading"><div><h2>Os meus anúncios</h2></div><span class="section-count"><%= venueListings.length %></span></div>
             <% if (venueListings.length === 0) { %>
+              <div class="section-heading"><div><h2>Os meus anúncios</h2></div><span class="section-count">0</span></div>
               <div class="empty-state"><h3>Ainda não publicou anúncios</h3><p>Os seus anúncios e as candidaturas recebidas aparecerão aqui.</p></div>
             <% } else { %>
-              <div class="listing-grid venue-listing-grid">
-                <% venueListings.forEach((listing) => { %>
-                  <article class="listing-card venue-listing-card">
-                    <div class="listing-card-top">
-                      <span class="listing-tag <%= listing.state === 'OPEN' ? (listing.acceptingApplications ? 'listing-tag-open' : 'listing-tag-expired') : listing.state === 'AGREED' ? 'listing-tag-agreed' : 'listing-tag-closed' %>"><%= listing.state === 'OPEN' ? (listing.acceptingApplications ? 'Aberto' : 'Prazo de candidatura terminado') : listing.state === 'AGREED' ? 'Acordado' : 'Encerrado' %></span>
-                      <span class="listing-payment"><%= listing.payment %> &euro;</span>
+              <% venueListingGroups.forEach((group) => { %>
+                <section class="application-group">
+                  <div class="section-heading"><div><h3><%= group.title %></h3></div><span class="section-count"><%= group.listings.length %></span></div>
+                  <% if (group.listings.length === 0) { %>
+                    <p class="application-group-empty">Não existem anúncios neste grupo.</p>
+                  <% } else { %>
+                    <div class="listing-grid venue-listing-grid">
+                      <% group.listings.forEach((listing) => { %>
+                      <article class="listing-card venue-listing-card">
+                        <div class="listing-card-top">
+                          <span class="listing-tag <%= listing.displayState === 'OPEN' ? 'listing-tag-open' : listing.displayState === 'AGREED' ? 'listing-tag-agreed' : 'listing-tag-closed' %>"><%= listing.displayState === 'OPEN' ? 'Aberto' : listing.displayState === 'AGREED' ? 'Acordado' : 'Encerrado' %></span>
+                          <span class="listing-payment"><%= listing.payment %> &euro;</span>
+                        </div>
+                        <h3><%= listing.title %></h3>
+                        <p class="listing-description"><%= listing.description %></p>
+                        <dl class="listing-details">
+                          <div><dt>Localização</dt><dd><%= listing.location %></dd></div>
+                          <div><dt>Início</dt><dd><%= listing.startsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
+                          <div><dt>Fim</dt><dd><%= listing.endsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
+                          <div><dt>Prazo limite</dt><dd><%= listing.deadline.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
+                          <div><dt>Géneros</dt><dd><%= listing.genres.join(', ') %></dd></div>
+                          <% if (listing.numberElements !== null) { %><div><dt>Número de elementos</dt><dd><%= listing.numberElements %></dd></div><% } %>
+                          <div><dt>Contraproposta</dt><dd><%= listing.allowsCounterOffer ? 'Permitida' : 'Não permitida' %></dd></div>
+                          <% if (listing.material !== null) { %><div><dt>Material</dt><dd><%= listing.material %></dd></div><% } %>
+                        </dl>
+                        <div class="listing-card-footer">
+                          <span class="listing-condition"><%= listing.applicationCount %> candidaturas</span>
+                          <a class="primary-button" href="/venues/<%= listing.venueSlug %>/listings/<%= listing.id %>/applications">Ver candidaturas <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                      </article>
+                      <% }) %>
                     </div>
-                    <h3><%= listing.title %></h3>
-                    <p class="listing-description"><%= listing.description %></p>
-                    <dl class="listing-details">
-                      <div><dt>Localização</dt><dd><%= listing.location %></dd></div>
-                      <div><dt>Início</dt><dd><%= listing.startsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
-                      <div><dt>Fim</dt><dd><%= listing.endsAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
-                      <div><dt>Prazo limite</dt><dd><%= listing.deadline.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></dd></div>
-                      <div><dt>Géneros</dt><dd><%= listing.genres.join(', ') %></dd></div>
-                      <% if (listing.numberElements !== null) { %><div><dt>Número de elementos</dt><dd><%= listing.numberElements %></dd></div><% } %>
-                      <div><dt>Contraproposta</dt><dd><%= listing.allowsCounterOffer ? 'Permitida' : 'Não permitida' %></dd></div>
-                      <% if (listing.material !== null) { %><div><dt>Material</dt><dd><%= listing.material %></dd></div><% } %>
-                    </dl>
-                    <div class="listing-card-footer">
-                      <span class="listing-condition"><%= listing.applicationCount %> candidaturas</span>
-                      <a class="primary-button" href="/venues/<%= listing.venueSlug %>/listings/<%= listing.id %>/applications">Ver candidaturas <span aria-hidden="true">&rarr;</span></a>
-                    </div>
-                  </article>
-                <% }) %>
-              </div>
+                  <% } %>
+                </section>
+              <% }) %>
             <% } %>
           </section>
         <% } %>

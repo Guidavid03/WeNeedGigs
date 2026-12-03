@@ -1,4 +1,4 @@
-// Test agreement repository (RepositorioAcordoTeste). Iteration 3, 6.6: stores agreements in memory.
+// RepositorioAcordoTeste (AgreementRepositoryTest). Iteration 3, 6.6: stores agreements in memory.
 import { AgreementRepository } from '../../src/dataaccess/AgreementRepository';
 import { Agreement } from '../../src/domain/entities/Agreement';
 

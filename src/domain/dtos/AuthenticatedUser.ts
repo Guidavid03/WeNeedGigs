@@ -1,4 +1,4 @@
-// Authenticated user (no equivalent in Iteration 3; support for UC02, out of scope). Who is signed in and with which account type.
+// Tipos de Dados (AuthenticatedUser; support for UC02, outside the Iteration 3 implementation scope): identifies the signed-in user and account type.
 export type AccountType = 'VENUE' | 'ARTIST';
 
 export type AuthenticatedUser = {

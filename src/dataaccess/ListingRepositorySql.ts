@@ -1,4 +1,4 @@
-// SQL listing repository (RepositorioAnuncioSQL). Iteration 3, 6.3 and Figure 22: implements ListingRepository on SQLite.
+// RepositorioAnuncioSQL (ListingRepositorySql). Iteration 3, 6.3 and Figure 22: implements RepositorioAnuncio on SQLite.
 import Database from 'better-sqlite3';
 import { Listing } from '../domain/entities/Listing';
 import { ListingState } from '../domain/entities/ListingState';

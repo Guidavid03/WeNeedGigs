@@ -1,4 +1,4 @@
-// SQL application repository (RepositorioCandidaturaSQL). Iteration 3, 6.3 and Figure 22: implements ApplicationRepository.
+// RepositorioCandidaturaSQL (ApplicationRepositorySql). Iteration 3, 6.3 and Figure 22: implements RepositorioCandidatura.
 import Database from 'better-sqlite3';
 import { Application } from '../domain/entities/Application';
 import { ApplicationState } from '../domain/entities/ApplicationState';
@@ -11,7 +11,6 @@ type ApplicationRow = {
   id: number;
   state: string;
   artist_username: string;
-  counter_offer: number | null;
   listing_id: number;
   listing_state: string;
   starts_at: string;
@@ -28,7 +27,7 @@ type ApplicationRow = {
 };
 
 const SELECT_WITH_LISTING = `
-  SELECT a.id, a.state, a.artist_username, a.counter_offer,
+  SELECT a.id, a.state, a.artist_username,
          l.id AS listing_id, l.state AS listing_state, l.starts_at,
          l.ends_at, l.allows_counter_offer, l.venue_username, l.title, l.description,
          l.location, l.payment, l.number_elements, l.material,
@@ -43,13 +42,12 @@ export class ApplicationRepositorySql implements ApplicationRepository {
   insert(application: Application): number {
     const result = this.db
       .prepare(
-        'INSERT INTO application (state, listing_id, artist_username, counter_offer) VALUES (?, ?, ?, ?)',
+        'INSERT INTO application (state, listing_id, artist_username) VALUES (?, ?, ?)',
       )
       .run(
         application.getState(),
         application.getListing().getId(),
         application.getArtistUsername(),
-        application.getCounterOffer(),
       );
     const id = Number(result.lastInsertRowid);
     application.assignId(id);
@@ -99,7 +97,6 @@ export class ApplicationRepositorySql implements ApplicationRepository {
       row.state as ApplicationState,
       listing,
       row.artist_username,
-      row.counter_offer,
       row.id,
     );
   }

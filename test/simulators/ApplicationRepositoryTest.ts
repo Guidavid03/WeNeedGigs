@@ -1,4 +1,4 @@
-// Test application repository (RepositorioCandidaturaTeste). Iteration 3, 6.6: stores applications in memory.
+// RepositorioCandidaturaTeste (ApplicationRepositoryTest). Iteration 3, 6.6: stores applications in memory.
 import { ApplicationRepository } from '../../src/dataaccess/ApplicationRepository';
 import { Application } from '../../src/domain/entities/Application';
 import { ApplicationState } from '../../src/domain/entities/ApplicationState';

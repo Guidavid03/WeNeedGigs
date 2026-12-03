@@ -1,4 +1,4 @@
-// Access control (no direct name in Iteration 3). Iteration 3, 6.2 and 6.5: middleware run before the presenter, restricts each operation to an account type (RNF02).
+// Apresentação (account-type middleware; no direct class in Iteration 3): enforces RNF02 before the presenter (sections 6.2 and 6.5).
 import { NextFunction, Request, Response } from 'express';
 
 export function requireAccountType(accountType: 'VENUE' | 'ARTIST') {

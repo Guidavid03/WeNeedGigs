@@ -1,6 +1,7 @@
-// Application configuration (ConfiguracaoAplicacao). Iteration 3, 6.4: creates and wires every part with constructor injection, no injection framework.
+// ConfiguracaoAplicacao (AppConfiguration). Iteration 3, 6.4: creates and wires components with constructor injection.
 import express, { Express } from 'express';
 import session from 'express-session';
+import { randomBytes } from 'crypto';
 import Database from 'better-sqlite3';
 import { AgreementRepository } from '../dataaccess/AgreementRepository';
 import { AgreementRepositorySql } from '../dataaccess/AgreementRepositorySql';
@@ -10,8 +11,6 @@ import { ConsultationRepository } from '../dataaccess/ConsultationRepository';
 import { ConsultationRepositorySql } from '../dataaccess/ConsultationRepositorySql';
 import { ListingRepository } from '../dataaccess/ListingRepository';
 import { ListingRepositorySql } from '../dataaccess/ListingRepositorySql';
-import { NotificationRepository } from '../dataaccess/NotificationRepository';
-import { NotificationRepositorySql } from '../dataaccess/NotificationRepositorySql';
 import { Transaction } from '../dataaccess/Transaction';
 import { TransactionSqlite } from '../dataaccess/TransactionSqlite';
 import { UserRepository } from '../dataaccess/UserRepository';
@@ -19,7 +18,6 @@ import { UserRepositorySql } from '../dataaccess/UserRepositorySql';
 import { ApplicationService } from '../domain/services/ApplicationService';
 import { AuthenticationService } from '../domain/services/AuthenticationService';
 import { ConsultationService } from '../domain/services/ConsultationService';
-import { NotificationService } from '../domain/services/NotificationService';
 import { Clock } from '../domain/services/Clock';
 import { SystemClock } from '../domain/services/SystemClock';
 import { AcceptancePresenter } from '../presentation/AcceptancePresenter';
@@ -29,13 +27,13 @@ import { LoginPresenter } from '../presentation/LoginPresenter';
 import { ListingPresenter } from '../presentation/ListingPresenter';
 import { requireAccountType } from '../presentation/requireAccountType';
 import { requireAuthenticated } from '../presentation/requireAuthenticated';
+import { csrfProtection } from '../presentation/csrfProtection';
 
 export class AppConfiguration {
   // Assigned by the create* methods, which must be called in order.
   private listingRepository!: ListingRepository;
   private applicationRepository!: ApplicationRepository;
   private agreementRepository!: AgreementRepository;
-  private notificationRepository!: NotificationRepository;
   private consultationRepository!: ConsultationRepository;
   private userRepository!: UserRepository;
   private transaction!: Transaction;
@@ -51,26 +49,23 @@ export class AppConfiguration {
 
   constructor(private readonly db: Database.Database) {}
 
-  /** Creates the SQL repositories and the transaction over the same database connection. */
+  /** Create the SQL repositories and transaction over the same database connection. */
   createRepositories(): void {
     this.listingRepository = new ListingRepositorySql(this.db);
     this.applicationRepository = new ApplicationRepositorySql(this.db);
     this.agreementRepository = new AgreementRepositorySql(this.db);
-    this.notificationRepository = new NotificationRepositorySql(this.db);
     this.consultationRepository = new ConsultationRepositorySql(this.db);
     this.userRepository = new UserRepositorySql(this.db);
     this.transaction = new TransactionSqlite(this.db);
   }
 
-  /** Creates the clock and the services. */
+  /** Create the clock and domain services. */
   createServices(): void {
     this.clock = new SystemClock();
-    const notificationService = new NotificationService(this.notificationRepository, this.clock);
     this.applicationService = new ApplicationService(
       this.listingRepository,
       this.applicationRepository,
       this.agreementRepository,
-      notificationService,
       this.clock,
       this.transaction,
     );
@@ -86,16 +81,21 @@ export class AppConfiguration {
     this.listingPresenter = new ListingPresenter(this.consultationService);
   }
 
-  /** Registers the session, the form parsing and the routes; each use case route requires its account type (RNF02). */
+  /** Register sessions, form parsing, and routes; each use case route checks its account type (RNF02). */
   registerRoutes(server: Express): void {
     server.use(express.urlencoded({ extended: false }));
+    const configuredSessionSecret = process.env.SESSION_SECRET?.trim();
+    if (process.env.NODE_ENV === 'production' && !configuredSessionSecret) {
+      throw new Error('SESSION_SECRET must be configured in production.');
+    }
     server.use(
       session({
-        secret: process.env.SESSION_SECRET ?? 'dev-only-secret',
+        secret: configuredSessionSecret ?? randomBytes(32).toString('hex'),
         resave: false,
         saveUninitialized: false,
       }),
     );
+    server.use(csrfProtection);
 
     server.get('/', (req, res) => this.homePresenter.show(req, res));
     server.get('/login', (req, res) => this.loginPresenter.showForm(req, res));
