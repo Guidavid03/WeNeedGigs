@@ -131,6 +131,18 @@ describe('HTTP use cases UC09 and UC11', () => {
     expect(countApplications()).toBe(0);
   });
 
+  it('UC09: denies a venue from submitting an artist application', async () => {
+    await loginAs('venue1');
+    const listingsPage = await client.get('/listings');
+    const response = await client.post(`/listings/${VENUE_SLUG}/${LISTING_SLUG}`, {
+      _csrf: csrfToken(await listingsPage.text()),
+      listingId: String(listingId),
+    });
+
+    expect(response.status).toBe(403);
+    expect(countApplications()).toBe(0);
+  });
+
   it('UC11: venue accepts a received application and the response reflects all state changes', async () => {
     const acceptedApplicationId = insertApplication('artist1');
     insertApplication('artist2');

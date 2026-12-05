@@ -8,7 +8,7 @@
   <div class="app-layout">
 
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="app-sidebar">
       <div class="sidebar-brand" aria-label="WeNeedGigs">
         <img src="/assets/logo/guitar.svg" alt="" class="sidebar-logo">
         <span>WeNeedGigs</span>
@@ -42,11 +42,15 @@
         </form>
       </div>
     </aside>
+    <button class="sidebar-overlay" type="button" aria-label="Fechar menu"></button>
 
     <!-- Main content -->
     <main class="home-main">
 
       <header class="topbar">
+        <button class="sidebar-toggle" type="button" aria-label="Abrir menu" aria-controls="app-sidebar" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
         <div class="topbar-actions">
           <span class="notification-bell" role="img" aria-label="Notifica&ccedil;&otilde;es">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
